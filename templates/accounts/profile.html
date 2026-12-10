@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль{% endblock %}
+{% block content %}
+<div class="account-page account-profile">
+  <header class="account-page-heading">
+    <div><p class="eyebrow">{% if user.role == 'READER' %}Настройки аккаунта{% else %}Личный кабинет{% endif %}</p><h1>{% if user.role == 'READER' %}Аккаунт читателя{% else %}Мой профиль{% endif %}</h1><p class="muted">Личные данные доступны только вам и куратору архива.</p></div>
+    <a class="button secondary" href="{% if user.role == 'READER' %}{% url 'archive:home' %}{% else %}{% url 'accounts:dashboard' %}{% endif %}">{% if user.role == 'READER' %}К архиву{% else %}В личный кабинет{% endif %}</a>
+  </header>
+  <div class="account-profile-grid">
+    <form method="post" class="card form account-main-form">
+      {% csrf_token %}<div class="account-card-heading"><h2>Личные данные</h2><p class="muted">Обновите имя и контакты, затем сохраните изменения.</p></div>
+      {% include 'includes/form_fields.html' %}
+      <div class="account-form-actions"><button type="submit" class="button">Сохранить профиль</button></div>
+    </form>
+    <aside class="account-side-stack" aria-label="Доступ и безопасность">
+      <section class="card account-access-card">
+        <div class="account-card-heading"><h2>{% if user.role == 'READER' %}Участие в архиве{% else %}Доступ к организации{% endif %}</h2><span class="badge">{{ user.get_role_display }}</span></div>
+        {% if user.role == 'READER' %}
+          <p>Читайте опубликованные работы и ставьте лайки.</p><p class="muted">Хотите публиковать или проверять работы? Подключитесь по коду куратора.</p><a class="button secondary" href="{% url 'accounts:connect_choice' %}">Подключиться к архиву</a>
+        {% elif user.role == 'CURATOR' %}
+          <p class="muted">Куратору доступны все действующие разделы организации.</p>
+        {% else %}
+          <div class="account-membership-list">{% for membership in memberships %}<div class="account-membership"><h3>{{ membership.division.name }}</h3><p class="muted">{% if membership.division.is_deleted %}Раздел удалён{% elif not membership.division.is_active %}Раздел архивирован{% elif user.role == 'STUDENT' %}Модератор: {{ membership.assigned_moderator.full_name|default:'ещё не назначен' }}{% else %}Заявка модератора: {{ membership.get_moderator_status_display }}{% endif %}</p></div>{% empty %}<p class="muted">Вы ещё не состоите в разделах.</p>{% endfor %}</div>
+          {% if available_division_count < 2 %}<a class="button secondary" href="{% url 'accounts:join_division' %}">{% if available_division_count %}Присоединиться к другому разделу{% else %}Присоединиться к разделу{% endif %}</a>{% endif %}
+          {% if available_division_count >= 2 %}<a class="button secondary" href="{% url 'accounts:choose_division' %}">Сменить раздел</a>{% endif %}
+        {% endif %}
+      </section>
+      <section class="card account-security-card"><h2>Безопасность</h2><p class="muted">Обновите пароль, если используете его давно или он стал известен другим.</p><a class="button secondary" href="{% url 'accounts:password_change' %}">Сменить пароль</a></section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

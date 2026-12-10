@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Категории и темы{% endblock %}
+{% block content %}
+<div class="archive-design archive-classification"><nav class="breadcrumb" aria-label="Путь"><a href="{% url 'archive:division_settings' %}">Разделы архива</a><span aria-hidden="true">/</span><span>{{ division.name }}</span></nav><p class="eyebrow">Структура раздела</p><h1>Категории{% if division.uses_topics %} и темы{% endif %}</h1>
+<p class="lead">Создавайте направления исследований и управляйте порядком их показа.</p>
+<div class="actions"><a class="button" href="{% url 'archive:section_create' %}?division={{ division.pk }}">Добавить категорию</a>{% if division.uses_topics %}<a class="button secondary" href="{% url 'archive:topic_create' %}?division={{ division.pk }}">Добавить одну тему</a>{% endif %}</div>
+{% if not division.uses_topics %}<p class="notice">В этом разделе работы добавляются непосредственно в категории, без тем. Режим можно изменить в <a href="{% url 'archive:division_edit' division.pk %}">настройках раздела</a>.</p>{% endif %}
+<div class="classification-list">
+{% for section in sections %}
+<section class="card taxonomy-section" id="section-{{ section.pk }}" aria-labelledby="section-heading-{{ section.pk }}">
+  <div class="taxonomy-heading">
+    <span class="position-number" aria-label="Позиция категории">{{ forloop.counter }}</span>
+    <div class="taxonomy-title"><h2 id="section-heading-{{ section.pk }}">{{ section.name }}</h2><p class="muted">{% if section.is_active %}Активная категория{% else %}Архивная категория{% endif %}</p></div>
+    <div class="reorder-controls" aria-label="Порядок категории {{ section.name }}">
+      <form method="post" action="{% url 'archive:section_reorder' section.pk %}">{% csrf_token %}<input type="hidden" name="expected_order" value="{{ expected_section_order }}"><button class="button secondary small" name="direction" value="up" type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Переместить категорию {{ section.name }} вверх"> Вверх</button></form>
+      <form method="post" action="{% url 'archive:section_reorder' section.pk %}">{% csrf_token %}<input type="hidden" name="expected_order" value="{{ expected_section_order }}"><button class="button secondary small" name="direction" value="down" type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Переместить категорию {{ section.name }} вниз"> Вниз</button></form>
+      
+    </div>
+  </div>
+  {% if section.description %}<div class="prose section-description">{{ section.description|linebreaks }}</div>{% endif %}
+  <div class="archive-category-actions"><a class="button secondary small" href="{% url 'archive:section_edit' section.pk %}">Изменить категорию</a>{% if division.uses_topics %}<a class="button secondary small" href="{% url 'archive:bulk_topics' section.pk %}">Добавить несколько тем</a>{% endif %}<details class="archive-more-actions"><summary>Ещё</summary><div><a href="{% url 'archive:section_delete' section.pk %}">Удалить категорию</a></div></details></div>{% if division.uses_topics %}
+  <details class="section-topics"{% if focused_section_id == section.pk %} open{% endif %}>
+  <summary>Темы категории · {{ section.visible_topics|length }}</summary>
+  <ol class="topic-list">
+    {% for topic in section.visible_topics %}
+    <li class="topic-row">
+      <span class="position-number" aria-label="Позиция темы">{{ forloop.counter }}</span>
+      <div class="topic-title"><strong>{{ topic.name }}</strong><p>{{ topic.description }}</p><span class="muted">{% if topic.is_active and section.is_active %}Активная тема{% else %}Архивная тема или категория недоступна{% endif %}</span></div>
+      <div class="reorder-controls" aria-label="Порядок темы {{ topic.name }}">
+        <form method="post" action="{% url 'archive:topic_reorder' topic.pk %}">{% csrf_token %}<input type="hidden" name="expected_order" value="{{ section.expected_topic_order }}"><button class="button secondary small" name="direction" value="up" type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Переместить тему {{ topic.name }} вверх"> Вверх</button></form>
+        <form method="post" action="{% url 'archive:topic_reorder' topic.pk %}">{% csrf_token %}<input type="hidden" name="expected_order" value="{{ section.expected_topic_order }}"><button class="button secondary small" name="direction" value="down" type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Переместить тему {{ topic.name }} вниз"> Вниз</button></form>
+        <a class="button secondary small" href="{% url 'archive:topic_edit' topic.pk %}">Изменить</a><details class="archive-more-actions"><summary>Ещё</summary><div><a href="{% url 'archive:topic_delete' topic.pk %}">Удалить тему</a></div></details>
+      </div>
+    </li>
+    {% empty %}<li class="muted">Тем пока нет. Тема необязательна для публикации.</li>{% endfor %}
+  </ol>
+  </details>{% endif %}
+</section>
+{% empty %}<div class="card empty"><h2>Начните с первой категории</h2><p>Например, «История», «Обществознание» или «Филология». Темы можно добавить сразу списком при создании категории.</p></div>{% endfor %}
+</div>
+</div>
+{% endblock %}

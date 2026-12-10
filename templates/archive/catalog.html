@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Каталог исследований{% endblock %}
+{% block content %}
+<div class="archive-catalog">
+<p class="eyebrow">Открытые знания</p><h1>Каталог исследований</h1><p class="lead">Найдите работу по названию, аннотации или ключевым словам.</p>
+<form id="catalog-filters" class="card catalog-filter" method="get" action="{% url 'archive:catalog' %}" data-topics-url="{% url 'archive:catalog_topics' %}">
+<div class="catalog-primary">
+  <div><label for="division">Раздел архива</label><select id="division" name="division"><option value="">Все разделы</option>{% for division in divisions %}<option value="{{ division.pk }}" {% if selected.division == division.pk|stringformat:'s' %}selected{% endif %}>{{ division.name }}</option>{% endfor %}</select></div>
+  <div class="search-row"><label for="search">Поиск по работам</label><input id="search" name="q" value="{{ q }}" maxlength="200" placeholder="Например, история города" type="search"></div>
+  <div><label for="section">Категория</label><select id="section" name="section"><option value="">Все категории</option>{% for section in sections %}<option value="{{ section.pk }}" {% if selected.section == section.pk|stringformat:'s' %}selected{% endif %}>{{ section.name }}{% if not section.is_active %} (архив){% endif %}</option>{% endfor %}</select></div>
+</div>
+<details class="advanced-filters" {% if advanced_open %}open{% endif %}>
+  <summary>Дополнительные фильтры</summary>
+  <div class="grid filters">
+    <div><label for="topic">Тема</label><select id="topic" name="topic" aria-describedby="topic-help"><option value="">Все темы</option>{% for topic in topics %}<option value="{{ topic.pk }}" {% if selected.topic == topic.pk|stringformat:'s' %}selected{% endif %}>{{ topic.name }}{% if not topic.is_active %} (архив){% endif %}</option>{% endfor %}</select><small id="topic-help" class="muted" aria-live="polite">{% if selected.section %}Темы выбранной категории. При смене категории прежняя тема будет сброшена.{% else %}Выберите категорию и нажмите «Найти работы», чтобы уточнить тему.{% endif %}</small></div>
+    <div><label for="kind">Тип работы</label><select id="kind" name="kind"><option value="">Все типы</option><option value="RESEARCH" {% if selected.kind == 'RESEARCH' %}selected{% endif %}>Исследование</option><option value="MATERIAL" {% if selected.kind == 'MATERIAL' %}selected{% endif %}>Материал</option></select></div>
+    <div><label for="year">Год работы</label><select id="year" name="year"><option value="">Все годы</option>{% for year in years %}<option value="{{ year }}" {% if selected.year == year|stringformat:'s' %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></div>
+  </div>
+</details>
+{% include 'research/like_sort.html' with sort_id='catalog-sort' %}
+<div class="actions"><button class="button" type="submit">Найти работы</button><a href="{% url 'archive:catalog' %}">Сбросить фильтры</a></div>
+{% if search_error %}<p role="alert" class="error">{{ search_error }}</p>{% endif %}
+{% if filter_notice %}<p role="status" class="notice">{{ filter_notice }}</p>{% endif %}
+</form>
+<div class="section-heading"><h2>Найдено: {{ page_obj.paginator.count }}</h2><span class="muted">{% if like_sort == 'likes_asc' %}Сначала меньше лайков{% else %}Сначала больше лайков{% endif %}</span></div>
+{% include 'archive/work_cards.html' with works=page_obj %}
+{% if page_obj.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Страницы каталога">{% if page_obj.has_previous %}<a href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}"> Назад</a>{% endif %}<span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">Далее </a>{% endif %}</nav>{% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'catalog-filters.js' %}" defer></script><script src="{% static 'work-likes.js' %}" defer></script>{% endblock %}

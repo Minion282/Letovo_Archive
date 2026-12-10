@@ -1,0 +1,103 @@
+Creating test database for alias 'default' ('test_contract188_before_extended')...
+Found 4 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: accounts, archive, auth, contenttypes, guard, research, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying archive.0001_initial... OK
+  Applying archive.0002_bootstrap_guard... OK
+  Applying archive.0003_alter_section_options_alter_topic_options_and_more... OK
+  Applying archive.0004_division_hierarchy... OK
+  Applying archive.0005_archive_options_and_readable_codes... OK
+  Applying accounts.0002_curator_immutable... OK
+  Applying accounts.0003_assignmentevent_division_membership... OK
+  Applying accounts.0004_publication_plan... OK
+  Applying accounts.0005_reader_role... OK
+  Applying archive.0006_division_card_images... OK
+  Applying archive.0007_letovo_theme... OK
+  Applying archive.0008_unlimited_divisions... OK
+  Applying guard.0001_initial... OK
+  Applying research.0001_initial... OK
+  Applying research.0002_immutable_versions... OK
+  Applying research.0003_research_year_and_recall... OK
+  Applying research.0004_division_and_documents... OK
+  Applying research.0005_legacy_text_compatibility... OK
+  Applying research.0006_assets_and_review_fields... OK
+  Applying research.0007_immutable_attachments... OK
+  Applying research.0008_image_uploader... OK
+  Applying research.0009_work_likes... OK
+  Applying sessions.0001_initial...test_C001_empty_divisions_message_includes_curator_contact (work.contract_tests.ContractRequirementTests.test_C001_empty_divisions_message_includes_curator_contact) ... FAIL
+test_C002_moderator_can_return_research_as_material_for_author_file_upload (work.contract_tests.ContractRequirementTests.test_C002_moderator_can_return_research_as_material_for_author_file_upload) ... ERROR
+test_C003_material_cannot_be_published_as_new_research_without_text (work.contract_tests.ContractRequirementTests.test_C003_material_cannot_be_published_as_new_research_without_text) ... ok
+test_C007_moderator_can_propose_text_for_preexisting_empty_material (work.contract_tests.ContractRequirementTests.test_C007_moderator_can_propose_text_for_preexisting_empty_material) ... ERROR
+
+======================================================================
+ERROR: test_C002_moderator_can_return_research_as_material_for_author_file_upload (work.contract_tests.ContractRequirementTests.test_C002_moderator_can_return_research_as_material_for_author_file_upload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/ivr-full-audit/work/contract_tests.py", line 28, in test_C002_moderator_can_return_research_as_material_for_author_file_upload
+    decide_work(self.moderator,work.pk,work.current_version_id,'CHANGES_REQUESTED',comment='Нужен файл материала вместо исследования.',confirm=True,review_data={'kind':'MATERIAL'})
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/ivr-full-audit/research/services.py", line 412, in decide_work
+    work.current_version = reviewed_metadata_version(work, source, actor, review_title, review_topic, review_data)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/ivr-full-audit/research/services.py", line 355, in reviewed_metadata_version
+    if snapshot.kind=='MATERIAL' and not snapshot.main_file:raise ValidationError('Для материала требуется основной файл.')
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.core.exceptions.ValidationError: ['Для материала требуется основной файл.']
+
+======================================================================
+ERROR: test_C007_moderator_can_propose_text_for_preexisting_empty_material (work.contract_tests.ContractRequirementTests.test_C007_moderator_can_propose_text_for_preexisting_empty_material)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/ivr-full-audit/work/contract_tests.py", line 38, in test_C007_moderator_can_propose_text_for_preexisting_empty_material
+    decide_work(self.moderator,work.pk,work.current_version_id,'CHANGES_REQUESTED',comment='Оформите как исследование.',confirm=True,review_data={'kind':'RESEARCH'},annotated_body=body,annotations=[note])
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/ivr-full-audit/research/services.py", line 402, in decide_work
+    reviewed_body, reviewed_annotations = validate_review(annotated_body if annotated_body is not None else work.current_version.body, annotations or [], work.current_version.body, work)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/ivr-full-audit/research/document.py", line 458, in validate_review
+    validate_suggestions(comments, source)
+  File "/workspace/work/ivr-full-audit/research/suggestions.py", line 136, in validate_suggestions
+    _error('Предложение правки должно относиться к исходному тексту проверки.')
+  File "/workspace/work/ivr-full-audit/research/suggestions.py", line 19, in _error
+    raise ValidationError(message)
+django.core.exceptions.ValidationError: ['Предложение правки должно относиться к исходному тексту проверки.']
+
+======================================================================
+FAIL: test_C001_empty_divisions_message_includes_curator_contact (work.contract_tests.ContractRequirementTests.test_C001_empty_divisions_message_includes_curator_contact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/work/ivr-full-audit/work/contract_tests.py", line 24, in test_C001_empty_divisions_message_includes_curator_contact
+    self.assertTrue(self.curator.email in response.content.decode(),'C001: curator email absent')
+AssertionError: False is not true : C001: curator email absent
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.449s
+
+FAILED (failures=1, errors=2)
+Destroying test database for alias 'default' ('test_contract188_before_extended')...
+ OK
+System check identified no issues (0 silenced).

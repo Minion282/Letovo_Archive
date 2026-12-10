@@ -1,0 +1,15 @@
+{{ form.non_field_errors }}
+{% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+{% for field in form.visible_fields %}
+<div class="field{% if field.field.widget.input_type == 'checkbox' %} field-checkbox{% elif field.field.widget.input_type == 'file' %} field-file{% endif %}">
+  {% if field.field.widget.input_type == 'checkbox' %}
+  <div class="checkbox-row">{{ field }}{{ field.label_tag }}</div>
+  {% else %}
+  {{ field.label_tag }}{{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="helptext"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text }}</div>{% endif %}
+  {{ field.errors }}
+</div>
+{% endfor %}
+
+{% if form.errors and user.is_authenticated and user.role != 'CURATOR' %}{% include 'includes/curator_contact.html' %}{% endif %}

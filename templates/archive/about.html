@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Об архиве · {{ config.name }}{% endblock %}
+{% block content %}<p class="eyebrow">{{ config.organization }}</p><h1>Об архиве</h1><article class="card prose"><h2>{{ config.name }}</h2><p class="lead">{{ config.description }}</p>{{ config.about|linebreaks }}</article><p><a href="{% url 'archive:catalog' %}">Перейти в каталог </a></p>{% endblock %}

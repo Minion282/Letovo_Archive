@@ -1,0 +1,585 @@
+{
+  "version": "1.8.9",
+  "environment": "isolated Linux / PostgreSQL / Chromium",
+  "server_tests": {
+    "count": 369,
+    "status": "passed",
+    "duration_seconds": 44.374
+  },
+  "migrations": {
+    "research.0010_permanent_work_deletion": "applied"
+  },
+  "browser": {
+    "tables_and_deletion": {
+      "checks": [
+        "Column widths are pixels; 100+180 makes a 280px table with visible left/center/right alignment",
+        "A wide table retains column sizes and scrolls inside the document on mobile",
+        "Exact table width persists through draft, reload, submission, review and publication",
+        "Student cancels deletion safely, then permanently deletes a published work; old document and attachment URLs close",
+        "Curator permanently deletes another author’s draft"
+      ],
+      "javascript_errors": [],
+      "measurements": [
+        {
+          "stage": "editor 100+180",
+          "width": 280,
+          "columns": [
+            "100px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        },
+        {
+          "stage": "wide editor",
+          "width": 1180,
+          "columns": [
+            "1000px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        },
+        {
+          "stage": "private draft",
+          "width": 280,
+          "columns": [
+            "100px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        },
+        {
+          "stage": "reload",
+          "width": 280,
+          "columns": [
+            "100px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        },
+        {
+          "stage": "submission",
+          "width": 280,
+          "columns": [
+            "100px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        },
+        {
+          "stage": "moderator",
+          "width": 280,
+          "columns": [
+            "100px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        },
+        {
+          "stage": "public",
+          "width": 280,
+          "columns": [
+            "100px",
+            "180px"
+          ],
+          "wrapper": "tableWrapper"
+        }
+      ],
+      "status": "passed"
+    },
+    "editor_regression": {
+      "status": "passed",
+      "checks": [
+        "Five inline tools visibly format only the selection; clear formatting includes highlighting; italic and highlight retain typography",
+        "All fonts, sizes, colors, alignment, line heights, six heading levels, code block, quote and normal paragraph work without losing selection",
+        "Link editor preserves the selected range, rejects executable URLs, adds and removes a safe link",
+        "Decimal, letter and Roman numbering plus toolbar/Tab indentation retain both list items and outdent without dropping numbering",
+        "Real Markdown typing and clipboard paste preserve formatting and table-cell alignment; HTML and external images stay text; no task creation",
+        "Table sidebar uses immediate counts and pixel widths; empty/invalid input is safe; shrink/delete cancellation and confirmation work; each resize undoes independently and restores content",
+        "Image uploads expose the right sidebar immediately; left/right multi-line wrap, block mode, sizing, consecutive insertions and fast typing work; mobile fits",
+        "Legacy task documents retain their checked state without exposing task creation",
+        "Text, image attrs and metadata survive automatic save, reload and the explicit draft save",
+        "Two disjoint text fragments and an image share one yellow/gold comment; pending/composer focus never changes the source JSON",
+        "Moderator replacement and insertion are blue/cyan annotations, never source edits; saved returned work preserves both palettes and all comments",
+        "Ordinary author deletion of overlapping proposal anchors undoes and redoes with exact positions for both proposals",
+        "Accept → autosave → Undo → autosave → Redo → autosave/reload restores the exact document and proposal states",
+        "Deleting every ordinary comment anchor saves/reloads as pending, blocks submission, and clears only after the author confirms it"
+      ],
+      "javascript_errors": []
+    },
+    "document_flow_regression": {
+      "checks": [
+        "760px paper / 660px text in every desktop view",
+        "350px paper / 308px text at 390px in every view",
+        "Native two-line mouse selection has no upper-line highlight overlap",
+        "Keyboard selection includes text, image and quote; composer focus preserves selection and JSON",
+        "Fragment counter disables resubmission until resolution",
+        "Public rendering omits comments; immutable history retains reviewed copy"
+      ],
+      "geometry": [
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "author editor desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "author editor mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "private draft detail desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "private draft detail mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "submission preview desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "submission preview mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "moderator review before annotation desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "moderator review before annotation mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "moderator review with comment desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "moderator review with comment mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "returned private detail desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "returned private detail mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "immutable reviewed history desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2",
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2",
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "immutable reviewed history mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2",
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2",
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "blocked resubmission preview desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "blocked resubmission preview mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "revision editor with comment desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "revision editor with comment mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "resolved resubmission preview desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "resolved resubmission preview mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 760,
+          "text": 660,
+          "paddingLeft": 49,
+          "paddingRight": 49,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 1440,
+          "view": "public published document desktop",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        },
+        {
+          "paper": 350,
+          "text": 308,
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "font": "Manrope, \"Segoe UI\", Arial, sans-serif",
+          "fontSize": "14px",
+          "lineHeight": "21px",
+          "viewport": 390,
+          "view": "public published document mobile",
+          "markers": [
+            "1",
+            "1.1",
+            "1.2",
+            "3",
+            "3.1",
+            "3.2"
+          ]
+        }
+      ],
+      "browser_errors": []
+    },
+    "previous_contract_regression": {
+      "checks": [
+        "C004: delayed code response is ignored after clearing the code",
+        "C004: changing a code invalidates its plan and the new response still works",
+        "C005: image properties are visible after scrolling long comments",
+        "C005: table properties are visible in the same comment column",
+        "C006: Material has no text editor; unresolved comments remain visible and block resubmission",
+        "C006: explicit comment confirmations and a file allow publication as Material without losing review history",
+        "C002: moderator returns text-only Research as Material; the author can upload its file",
+        "C007: first-paragraph proposal for an empty file-only work is accepted, saved and published as Research"
+      ],
+      "javascript_errors": [],
+      "status": "passed"
+    }
+  },
+  "limitations": [
+    "No new Docker build in this release",
+    "PowerShell commands not executed on Windows",
+    "Chromium only; no physical devices or user production server",
+    "Deletion does not erase operator backups; IO failures require orphan cleanup"
+  ]
+}

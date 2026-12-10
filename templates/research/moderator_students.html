@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Мои ученики{% endblock %}
+{% block content %}
+<div class="research-dashboard">
+<nav class="breadcrumb" aria-label="Путь"><a href="{% url 'research:index' %}">Личный кабинет</a><span aria-hidden="true">/</span><span>Мои ученики</span></nav>
+<header class="page-heading"><p class="eyebrow">{{ working_division.name }}</p><h1>Мои ученики</h1><p class="lead">Все ученики, которых куратор назначил вам в этом разделе, в том числе ещё не отправившие работу.</p><p class="muted">Назначено: {{ page_obj.paginator.count }}</p></header>
+<div class="grid two">
+{% for membership in page_obj %}<article class="card">
+<div class="section-heading"><h2>{{ membership.user.full_name }}</h2>{% if not membership.user.is_active %}<span class="badge">Аккаунт отключён</span>{% endif %}</div>
+{% if membership.user.school_class %}<p class="muted">Класс или год обучения: {{ membership.user.school_class }}</p>{% endif %}
+<dl><dt>Планируемая категория</dt><dd>{% if membership.planned_section and membership.planned_section.division_id == working_division.pk %}{{ membership.planned_section.name }}{% else %}Не указана{% endif %}</dd>
+{% if working_division.uses_topics %}<dt>Планируемая тема</dt><dd>{% if membership.planned_topic and membership.planned_topic.section.division_id == working_division.pk %}{{ membership.planned_topic.name }}{% else %}Не указана{% endif %}</dd>{% endif %}</dl>
+</article>{% empty %}<section class="card empty-state"><h2>Пока нет назначенных учеников</h2><p>После назначения куратором ученики появятся здесь, даже если ещё не начали работу.</p></section>{% endfor %}
+</div>
+{% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Страницы учеников">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>{% endif %}<span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Следующая</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

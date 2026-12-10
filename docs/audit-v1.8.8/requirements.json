@@ -1,0 +1,2431 @@
+{
+  "baseline_version": "1.8.7",
+  "baseline_zip_sha256": "1e830ea02123887765514b1da97701b8db8bd88e3f0ae81e27e2e2a7cd6b4a44",
+  "source_spec_sha256": "552d23eacb77a05a35ec1c8efe8af89cbfc465a1438bff3b3e00bcb3ea4bcbbc",
+  "phase": "VERIFIED",
+  "application_fixes_started": true,
+  "priority": "Последнее сообщение пользователя при противоречии; исходный Markdown — требования продукта, а не отдельная команда менять код до окончания сбора.",
+  "requirements": [
+    {
+      "id": "R001",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Одна организация на независимый экземпляр; нет общих аккаунтов, файлов и базы с другим экземпляром.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R002",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Чистая установка без пользователей, настроек и демо; вводная с созданием архива.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R003",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "До настройки закрыты каталог и регистрации учеников/модераторов по прямым ссылкам.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R004",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Первичная регистрация требует ФИО, email, подтверждённый пароль и правильный установочный токен.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R005",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Неверная форма и откат не закрывают первую регистрацию.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R006",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Секрет не попадает в URL, журналы и ответы; отсутствие токена блокирует создание куратора.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R007",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Ровно один куратор, singleton настроек, постоянный Bootstrap; конкурентно фиксируется только один куратор.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R008",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Регистрация куратора закрывается до настройки; GET/POST старой формы всегда отклоняются после успеха.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R009",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Вход, перезапуск, смена/удаление токена, обновление и восстановление не открывают регистрацию повторно.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R010",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Куратора нельзя удалить, деактивировать или заменить; административная команда восстанавливает только пароль исходного ID.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R011",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Рабочая конфигурация требует секреты и DEBUG=0; health отдаёт минимум данных.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R012",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Django LTS/PostgreSQL/Compose; закреплённые зависимости, локальные шрифты и ресурсы; нет ИИ/SaaS в работе приложения.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R013",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "UTF-8, русские подписи и ошибки, кириллица/латиница; экранирование пользовательского текста.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R014",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Веб-интерфейс доступен ролям, доступны 403/404/500, пустые состояния, фокус и мобильная верстка.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R015",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Веб-контейнер без root, закрытый постоянный том файлов, порт PostgreSQL не опубликован.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R016",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Готовность БД и успешные миграции предшествуют запуску web.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R017",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Обычный restart/down/up сохраняет БД и файлы; второй Compose-проект независим.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R018",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Рабочие инструкции Windows/macOS/Linux, HTTPS, обновления, секреты, восстановление куратора и резервные копии.",
+      "status": "PARTIAL",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": [],
+      "note": "Инструкции актуализированы, Linux/Compose проверены; Windows/macOS и внешний production-хост не запускались."
+    },
+    {
+      "id": "R019",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Идемпотентное явное демо Летово с вымышленными данными и файлами PDF/DOCX/PPTX; чистый запуск не загружает демо.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R020",
+      "group": "Основа и первый запуск",
+      "source": "Исходное ТЗ, §§1–3,9–10",
+      "expected": "Резервная копия и восстановление в отдельный экземпляр сохраняют ID, таблицы, файлы и закрытую регистрацию куратора.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "archive/tests.py",
+        "research/test_demo.py",
+        "work/fresh-contract/b188-setup.json",
+        "work/docker-release188-tests-final.log",
+        "work/docker-release188-smoke.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R021",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Вход по email без учёта регистра, уникальность между ролями и при конкурентной регистрации.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R022",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Пароли проверяются валидаторами, хранятся хешированными; смена пароля доступна вошедшему пользователю.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R023",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Выход только через POST; CSRF для изменяющих запросов; роли и владельцы не задаются недоверенной формой.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R024",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "ФИО, email и класс можно изменить в профиле; изменение email проверяет текущий пароль.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R025",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Ученик указывает класс/год текстом и код; до назначения сохраняет черновики, отправка блокируется.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R026",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Кандидат модератора видит статус и публичный каталог; одобрение требуется отдельно в каждом разделе.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R027",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Куратор видит пользователей, заявки, роли, активность, разделы и назначения.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R028",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Назначения и переназначения действуют отдельно по разделам и сразу меняют доступ к ожидающим работам и истории.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R029",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Старая вкладка прежнего модератора не позволяет читать закрытый файл или принять решение после переназначения.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R030",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Неактивный пользователь теряет закрытый доступ в уже открытой сессии; публичные работы сохраняются.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R031",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Перед деактивацией модератора требуется переназначить всех его учеников.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R032",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Отклонение заявки удаляет новый аккаунт модератора; судьба существующего аккаунта требует ответа Q1.",
+      "status": "NEEDS_CLARIFICATION",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py"
+      ],
+      "defects": [],
+      "note": "Удаление нового аккаунта проверено. Поведение существующего читателя после отказа — вопрос Q1; политика не изменена."
+    },
+    {
+      "id": "R033",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "До регистрации ученика выбирается открытая категория; единственная выбирается без лишнего выбора.",
+      "status": "FIXED",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C004"
+      ]
+    },
+    {
+      "id": "R034",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Планируемая тема выбирается из открытых тем категории при режиме с темами; без тем поле отсутствует.",
+      "status": "FIXED",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C004"
+      ]
+    },
+    {
+      "id": "R035",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "План категории/темы виден куратору при назначении модератора.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R036",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "При вступлении в дополнительный раздел нужно отдельное назначение/одобрение; прежние участия сохраняются.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R037",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "При входе ученика/модератора с несколькими доступными разделами открывается выбор; один выбирается автоматически.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R038",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Кнопка присоединения при одном разделе есть в профиле, при нескольких — также в выборе раздела; общей кнопки в навигации нет.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R039",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "У куратора нет кнопки смены раздела; сохраняется единое управление организацией.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R040",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Модератор видит всех назначенных ему учеников, включая учеников без работ; чужие и другие разделы не раскрываются.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R041",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Роль Читатель регистрируется без кода, видит публичные работы и профиль, ставит лайки, не имеет кабинета исследований.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R042",
+      "group": "Аккаунты и доступ",
+      "source": "Исходное ТЗ, §4; поздние сообщения о профиле, разделах и читателях",
+      "expected": "Из профиля читатель подключается как ученик или подаёт заявку модератора по коду, сохраняя ID, пароль и лайки.",
+      "status": "PASS",
+      "evidence": [
+        "accounts/tests.py",
+        "accounts/test_divisions.py",
+        "accounts/test_profile.py",
+        "accounts/test_planning_v16.py",
+        "accounts/test_reader_v17.py",
+        "research/test_concurrency.py",
+        "research/test_moderator_students_v185.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R043",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Настройка и редактирование архива содержат одно название и описание без дублирующих полей.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R044",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Куратор задаёт логотип, безопасную палитру, название и описание организации.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R045",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "У разделов больше нет числового лимита ни в UI/ORM, ни в PostgreSQL; порядок и коды сохраняются при обновлении.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R046",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Три уровня: раздел архива → категория → тема; один режим тем задаётся для всего раздела.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R047",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Категории могут принимать работы напрямую без тем; режим выбирается при создании категории для всего раздела.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R048",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Раздел/категория/тема без непустого описания не создаются; описания и названия редактируются.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R049",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Нет дубликатов нормализованных названий в одной области; иерархия проверяется сервером.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R050",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Порядок виден и меняется понятными действиями; одинаковые позиции и устаревшие перестановки не дают случайного порядка.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R051",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Несколько тем создаются одной операцией, в том числе вместе с категорией; ошибки не дают частичного сохранения.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R052",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Удаление разделов, категорий и тем доступно в их настройках с подтверждением; сохранена история ссылок.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R053",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Архивирование закрывает новые регистрации/классификацию, сохраняя публичные работы в поиске.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R054",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Выбор темы в публикации зависит от выбранной категории и доступного раздела; чужие связи запрещены.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R055",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Куратор сначала выбирает раздел для категорий/тем и для настроек раздела; настройки организации выделены отдельно.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R056",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Куратор может повторно посмотреть действующий код без ротации; чужим ролям код недоступен.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R057",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Смена кода закрывает старый код только для новых вступлений, не меняя участников; старые хеши восстанавливаются из известного кода без ротации.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R058",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "На главной описание организации и карточки разделов; отдельной страницы/кнопки «Об архиве» нет.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R059",
+      "group": "Организация и классификация",
+      "source": "Последние требования об организации, отмене лимита, категориях и темах",
+      "expected": "Страница раздела показывает название, описание, категории, темы и публикации; кнопки вступления нет, есть исследования раздела.",
+      "status": "PASS",
+      "evidence": [
+        "archive/test_hierarchy.py",
+        "archive/test_taxonomy.py",
+        "archive/test_settings_v16.py",
+        "archive/test_logo_validation.py",
+        "archive/test_divisions_unlimited_v186.py",
+        "scripts/browser_header_v187.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R060",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Новая работа имеет тип Исследование или Материал; старые PROJECT читаются совместимо.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R061",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Исследование получает текст и встроенные картинки; файл не обязателен, отдельного приложения исследования нет.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R062",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Материал получает обязательный файл без текстового редактора; неполный черновик сохраняется.",
+      "status": "FIXED",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C006"
+      ]
+    },
+    {
+      "id": "R063",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Название, аннотация, ключевые слова, категория, тема и год валидируются; ключевые слова очищаются от пробелов и дубликатов.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R064",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Год работы задаётся вручную для старых исследований и одинаково используется в карточке/фильтрах.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R065",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Есть выбор публичного имени из аккаунта или другого имени с подтверждением; email и класс закрыты.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R066",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Перед отправкой или прямой публикацией требуется явное согласие на публикацию содержимого/имени.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R067",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Первая отправка создаёт неизменяемый снимок и очередь назначенного модератора.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R068",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Ученик может отозвать ожидающую работу в черновик, изменить и отправить повторно.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R069",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Возврат с общим комментарием создаёт доработку; два и более цикла сохраняют прежние версии, файлы и решения.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R070",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Без выполнения всех замечаний к тексту, полям и материалам повторная отправка недоступна в UI и сервисе.",
+      "status": "FIXED",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C006"
+      ]
+    },
+    {
+      "id": "R071",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Одобрение сразу публикует текущую проверенную версию; отклонение требует причину и является конечным состоянием для ученика.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R072",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Одобрение/отклонение принимают только общий комментарий; замечания к фрагментам используются при доработке.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R073",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Модератор редактирует название, аннотацию, тип, год, категорию, тему и ключевые слова в своей проверке.",
+      "status": "FIXED",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C002",
+        "C007"
+      ]
+    },
+    {
+      "id": "R074",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Изменения модератора в полях видны ученику в отчёте «было / стало», с сохранением исходного снимка.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R075",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Новые замечания к полям доступны только для названия, аннотации и дополнительных материалов; к основному файлу их нет.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R076",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Ученик видит понятную кнопку «Исправлено» для замечаний к полям/материалам.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R077",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Куратор редактирует содержание и материалы любой работы, включая опубликованную; ручное сохранение даёт новую редакцию и событие.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R078",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Куратор публикует собственную работу напрямую; чужая ученическая работа проходит назначенного модератора.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R079",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Снятие и восстановление — отдельные формы; снятое исчезает из всех публичных списков/файлов, восстановление возвращает прежнюю версию.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R080",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Раздел «Сняты с публикации» есть; бесполезного раздела «Завершённые» и черновиков модератора нет.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R081",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Список работ имеет понятный единый фильтр статуса, поиск и раздел для куратора; в строках указан раздел.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R082",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Уведомления о возврате, отклонении, публикации и снятии доступны только адресату, с индикатором и отметкой прочтения.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R083",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Двойные нажатия, устаревшая версия и конкурентные решения не создают дубликаты решений/уведомлений.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R084",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Закрытые карточки, история и скачивание доступны только владельцу, куратору и текущему назначенному модератору в рамках правил.",
+      "status": "PASS",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R085",
+      "group": "Работы и модерация",
+      "source": "Исходное ТЗ §§5–8 с поздними правилами редактора, полей и материалов",
+      "expected": "Если действие требует обращения к куратору, показаны его имя и email.",
+      "status": "FIXED",
+      "evidence": [
+        "research/tests.py",
+        "research/test_workflow_v16.py",
+        "research/test_review_fields_v185.py",
+        "research/test_concurrency.py",
+        "research/test_editorial_races.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C001"
+      ]
+    },
+    {
+      "id": "R086",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Писать и добавлять картинки можно сразу, без отдельной кнопки подготовки черновика.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R087",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Валидный документ с текстом, форматированием и изображениями сохраняется без ошибки неподдерживаемых атрибутов.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R088",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Жирный, курсив, подчёркивание, зачёркивание, выделение и очистка оформления работают без уменьшения размера текста.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R089",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Шрифт, размер, цвет, выравнивание, межстрочный интервал, заголовки, цитаты и блок кода сохраняются при повторном открытии.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R090",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Безопасные ссылки добавляются и снимаются; исполняемые URL и произвольный HTML не исполняются.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R091",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Markdown typing/paste поддерживает заголовки, акценты, ссылки, списки, таблицы, цитаты, код, разделители; внешние изображения не подгружаются автоматически.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R092",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Списки поддерживают цифры, буквы и римские числа; вложенность цифрового списка и outdent не сбивают нумерацию.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R093",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Кнопки «Начать с» и создания задач отсутствуют; старые документы не теряют содержимое.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R094",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Изображения загружаются, вставляются из буфера и перетаскиваются; настройки открываются сразу у выбранной картинки.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R095",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Поле описания изображения и кнопки «текст до/после» убраны; клавиатурный ввод остаётся доступен.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R096",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Обтекание — Да/Нет; выбор слева/справа появляется только для Да, текст обтекает много строк и абзацы.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R097",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "При Нет текст только сверху/снизу, без лишнего верхнего отступа; размер картинки сохраняется.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R098",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Свойства картинки и таблицы находятся в колонке замечаний справа; выбор актуален без перезагрузки.",
+      "status": "FIXED",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C005"
+      ]
+    },
+    {
+      "id": "R099",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Таблица вставляется, редактируется и удаляется; число строк/столбцов применяется сразу.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R100",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "В настройках таблицы нет общей ширины, единиц px, кнопок ± и «Изменить размер»; индивидуальные пропорции столбцов работают.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R101",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Положение таблицы слева/в центре/справа и соотношение столбцов сохраняются.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R102",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Уменьшение заполненной таблицы с подтверждением можно отменить; пустые/невалидные поля не повреждают таблицу.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R103",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Undo/Redo и быстрые клики после ввода свойств возвращают точное состояние, не теряя текст и Redo.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R104",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Ширина листа и текстовой области совпадает при создании, проверке, доработке, чтении и в истории, включая мобильную версию.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R105",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Текст/картинки для замечания выделяются жёлтым, без закрытия строки выше; фрагмент остаётся виден при вводе комментария.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R106",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Одно замечание связывает несколько несмежных текстов и картинок; промежуточный текст не помечается.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R107",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Выделение модератора корректно работает мышью и клавиатурой, в том числе на двух строках и с emoji.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R108",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Ввод модератора в тело — предложение вставки/замены/удаления; исходный документ не меняется, требуется принятие учеником.",
+      "status": "FIXED",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C007"
+      ]
+    },
+    {
+      "id": "R109",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Вставка обозначается маркером «Текст модератора», выделенным голубым в палитре Летово, а не полным текстом в документе.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R110",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Замечания и предложения видны ученику сбоку от документа; общий комментарий отображается отдельно.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R111",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "После выполнения замечания выделение/карточка исчезают, текст сохраняется; копию проверки можно восстановить.",
+      "status": "FIXED",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": [
+        "C006"
+      ]
+    },
+    {
+      "id": "R112",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Принятие предложения, Undo/Redo, пересекающиеся привязки, сохранение и перезагрузка не теряют подтверждения и позиции.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R113",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Удаление целого отмеченного фрагмента сохраняется как доработка с нерешённым замечанием до галочки.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R114",
+      "group": "Редактор",
+      "source": "Последние указания об инструментах, выделении, вставках и боковой колонке",
+      "expected": "Автосохранение учитывает ревизию, ошибки сети, параллельную вкладку и ручное сохранение; выбранный файл не теряется молча.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_document.py",
+        "research/test_document_layout.py",
+        "research/test_editor_regressions_v186.py",
+        "research/test_contract_v188.py",
+        "scripts/browser_editor_v186.py",
+        "scripts/browser_document_flow_v186.py",
+        "scripts/browser_suggestions_v17.py",
+        "scripts/browser_contract_v188.py"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R115",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Материалы PDF/DOCX/PPTX проходят одинаковую серверную проверку содержимого, расширения и 25 МиБ; регистр расширения и общий MIME допустимы.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R116",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Пустые/повреждённые файлы, ZIP, поддельные PDF, макросы, шифрование, опасные пути, ZIP-bomb и переименованные форматы отклоняются.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R117",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Неудачная замена/откат не заменяет принятый файл; закрытый том не доступен через /media/.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R118",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Скачивание имеет безопасное имя, проверенный Content-Type, attachment, nosniff, no-store; публичный маршрут выдаёт только текущую опубликованную версию.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R119",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Несколько дополнительных материалов можно добавить подряд; после первого доступно «Добавить ещё».",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R120",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Удаление материала из новой версии не удаляет исторический файл; комментарий привязан к конкретному файлу.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R121",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Фото карточки доступно ученику, назначенному модератору и куратору в пределах прав и располагается над названием/аннотацией.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R122",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "При разрешённых фотографиях фото 1200×675 обязательно перед публикацией; неверный размер отклоняется, автоматического кропа нет.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R123",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Запрет фото скрывает сохранённые фотографии и закрывает прямой публичный URL; повторное разрешение возвращает их.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R124",
+      "group": "Файлы и фотографии",
+      "source": "Исходное ТЗ §5 и последние правила дополнительных материалов/фото",
+      "expected": "Ошибки изображения/файла объясняются по-русски, не уничтожают текст; лимиты учитывают все загрузки запроса.",
+      "status": "PASS",
+      "evidence": [
+        "research/test_files.py",
+        "research/test_assets_v16.py",
+        "research/test_storage_assets_v16.py",
+        "research/test_security_v16.py",
+        "scripts/browser_assets_v16.py",
+        "work/full188-restored-physical-files.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R125",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Публичные списки, карточки, счётчики, фильтры и файлы применяют одно правило текущей публикации.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R126",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Поиск по названию, аннотации и ключевым словам не зависит от регистра и поддерживает русский/английский.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R127",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Фильтры по разделу, категории, теме, типу и году сочетаются, ошибки ввода не дают 500; пагинация сохраняет параметры.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R128",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Публичные URL не меняются при переименовании; после снятия возвращают 404 до восстановления.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R129",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Лайки и их число видны всем; гость получает предложение войти/зарегистрироваться.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R130",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Один лайк от авторизованного аккаунта; повторное нажатие снимает. Ученик, модератор, куратор и читатель могут ставить лайки.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R131",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Сортировка по лайкам действует до пагинации и во всех списках, по умолчанию по убыванию, доступно возрастание; равенство устойчиво.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R132",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Повторный клик/сбой сети/истёкшая сессия не создают неверный счётчик и показывают понятное действие.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R133",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Одна верхняя панель: слева логотип и название организации со ссылкой на главную, справа разделы и действия аккаунта у всех ролей.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R134",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Названия разделов центрированы; компьютерные кнопки одного размера и прокручиваются при избытке.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R135",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "На мобильном остаётся Меню с прокруткой разделов в окне до пяти строк; аккаунт расположен вне прокручиваемого списка.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R136",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Вход, Мой профиль и Выйти — одинаковые жёлтые кнопки #FAC314; между профилем и выходом увеличен промежуток, разделитель убран.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R137",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Цветовая тема применяется ко всем элементам; Летово использует тёмно-синий, синий, официальный жёлтый, голубой и бордовый.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R138",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Нет подчёркиваний обычных ссылок, странных декоративных значков и технических пояснений MIT/метаданные в пользовательском потоке.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R139",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Под публичной работой есть подпись об авторских правах.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "R140",
+      "group": "Публичный сайт, лайки и дизайн",
+      "source": "Последние сообщения о лайках, шапке, палитре и адаптивности",
+      "expected": "Кнопки/формы/фильтры/таблицы и длинные русские строки выровнены и не выходят за границы ноутбука/телефона; возврат в кабинет доступен без прокрутки вверх.",
+      "status": "PASS",
+      "evidence": [
+        "archive/tests.py",
+        "archive/test_theme_v182.py",
+        "research/test_likes_sort_v17.py",
+        "scripts/browser_likes_v17.py",
+        "scripts/browser_reader_v17.py",
+        "scripts/browser_header_v187.py",
+        "work/final188-crawl-report.json",
+        "work/final188-malformed-report.json"
+      ],
+      "defects": []
+    }
+  ],
+  "version": "1.8.8",
+  "verified_at_utc": "2026-12-02T14:02:49.849521+00:00"
+}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Решение по версии {{ metadata.number }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'document-editor.css' %}">{% endblock %}
+{% block content %}
+<div class="research-editor document-page research-review-page">
+  <a class="back-link" href="{% url 'research:detail' work.pk %}">Работа и история</a>
+  <div class="page-heading"><p class="eyebrow">Проверка человеком · Версия {{ metadata.number }}</p><h1>Проверка работы</h1><span class="badge">{{ work.get_status_display }}</span></div>
+  <p class="notice">Одобрение публикует работу. Для исправлений выберите «На доработку»: автор получит ваши замечания и предложенные правки. История сохранится.</p>
+  <form method="post" class="form card document-editor-form" data-research-editor data-topics-url="{{ topics_url }}">
+    {% csrf_token %}{{ form.non_field_errors }}{% if form.non_field_errors %}{% include 'includes/curator_contact.html' %}{% endif %}{{ form.version_pk }}{{ form.version_pk.errors }}{{ form.metadata_comments }}{{ form.metadata_comments.errors }}
+    <section class="document-review-metadata" aria-label="Данные работы"><div class="section-heading"><h2>Данные работы</h2><p class="muted">Отредактируйте данные. Замечания доступны для названия, аннотации и дополнительных материалов.</p></div>
+      {% for item in review_metadata_fields %}
+      <div class="field review-field"{% if item.field.name == 'review_topic' and not work.division.uses_topics %} hidden style="display:none"{% endif %}><div class="review-field-value">{{ item.field.label_tag }}{{ item.field }}{{ item.field.errors }}{% if item.field.help_text %}<span class="helptext">{% if item.field.name == 'review_title' %}Изменения сохранятся вместе с решением.{% else %}{{ item.field.help_text }}{% endif %}</span>{% endif %}</div>{% if item.comment %}<details class="review-field-comment"{% if item.comment.errors or item.comment.value %} open{% endif %}><summary aria-label="Добавить замечание: {{ item.field.label }}">Добавить замечание</summary><div>{{ item.comment.label_tag }}{{ item.comment }}{{ item.comment.errors }}</div></details>{% endif %}</div>
+      {% endfor %}
+      <p class="helptext" data-topic-help>Темы выбранной категории.</p><div data-topic-refresh hidden></div>
+      {% include 'research/assets_cover_editor.html' %}
+      {% include 'research/assets_readonly.html' %}
+      {% for field in review_file_comments %}<details class="review-field-comment review-file-comment"{% if field.errors or field.value %} open{% endif %}><summary>{{ field.label }}</summary><div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div></details>{% endfor %}
+      {% if metadata.main_file %}<a class="button button-secondary" href="{% url 'research:version_download' work.pk metadata.pk %}">Скачать основной файл</a>{% endif %}
+    </section>
+    <section data-research-body{% if is_material %} hidden style="display:none"{% endif %}>{{ form.document_body.errors }}{{ form.document_comments.errors }}{% include 'research/document_widget.html' %}</section>
+    <section class="document-decision-fields" aria-label="Итоговое решение"><div class="section-heading"><h2>Итоговое решение</h2><p class="muted">Выберите результат проверки и добавьте общий комментарий для автора.</p></div>
+      <p>{{ form.action.label_tag }}{{ form.action }}{{ form.action.errors }}</p>
+      <p>{{ form.comment.label_tag }}{{ form.comment }}{{ form.comment.errors }}</p>
+      <p>{{ form.confirm }}{{ form.confirm.label_tag }}{{ form.confirm.errors }}</p>
+      <button class="button" type="submit">Подтвердить решение</button>
+    </section>
+  </form>
+</div>
+<script src="{% static 'research-editor.js' %}" defer></script>
+{% endblock %}

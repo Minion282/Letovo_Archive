@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}Настройки{% endblock %}{% block content %}
+<div class="archive-design"><header class="archive-page-heading"><div><p class="eyebrow">Управление</p><h1>Настройки</h1><p class="lead">Выберите, что хотите изменить.</p></div></header><div class="archive-settings-choices">
+<a class="card archive-choice-card" href="{% url 'archive:organization_settings' %}"><span class="eyebrow">Для всего сайта</span><h2>Архив и оформление</h2><p>Название, описание, логотип, цветовая тема и общие разрешения.</p><span class="archive-choice-action">Настроить архив</span></a>
+<a class="card archive-choice-card" href="{% url 'archive:division_settings' %}"><span class="eyebrow">Для отдельных направлений</span><h2>Разделы архива</h2><p>Названия, структура, доступ участников и коды вступления.</p><span class="archive-choice-action">Управлять разделами</span></a></div></div>{% endblock %}

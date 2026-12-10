@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="account-auth-page">
+  <header class="account-auth-heading"><p class="eyebrow">Вход в архив</p><h1>С возвращением</h1><p class="muted">Войдите, чтобы продолжить работу или поставить лайк.</p></header>
+  <form method="post" class="card form account-auth-form">{% csrf_token %}{% include 'includes/form_fields.html' %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="button" type="submit">Войти</button></form>
+  {% if archive_settings and archive_settings.registration_open %}<section class="account-auth-footer"><p>Нет учётной записи? <a href="{% url 'accounts:register_choice' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться</a></p><p class="muted"><a href="{% url 'accounts:register' 'reader' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Создать аккаунт читателя без кода</a></p></section>{% endif %}
+</div>
+{% endblock %}

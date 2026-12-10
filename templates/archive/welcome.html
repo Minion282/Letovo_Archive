@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Цифровой архив исследований{% endblock %}
+{% block content %}
+<div class="archive-public">
+<section class="hero">
+<p class="eyebrow">Знания, которые остаются</p>
+<h1>Место для школьных<br>исследований и открытий</h1>
+<p class="lead">Сохраняйте исследования и проекты, проверяйте их с преподавателями и делитесь результатами в открытом каталоге.</p>
+{% if registration_available %}
+<a class="button" href="{% url 'accounts:curator_register' %}">Создать архив <span aria-hidden="true"></span></a>
+<p class="muted">Для первого запуска понадобится установочный токен оператора.</p>
+{% else %}
+<div class="card"><h2>Архив готовится к открытию</h2><p>Куратор уже зарегистрирован. После завершения настройки здесь появятся разделы и публикации.</p><a class="button" href="{% url 'accounts:login' %}">Войти и продолжить настройку</a></div>
+{% endif %}
+</section>
+<div class="grid feature-grid">
+<article class="card"><p class="eyebrow">01 / Сохранить</p><h2>Единый каталог работ</h2><p>Исследования и проекты в PDF, DOCX и PPTX с описанием, темами и ключевыми словами.</p></article>
+<article class="card"><p class="eyebrow">02 / Проверить</p><h2>Внимание преподавателя</h2><p>Назначенный модератор читает работу, оставляет замечания и принимает решение о публикации.</p></article>
+<article class="card"><p class="eyebrow">03 / Поделиться</p><h2>Знания доступны всем</h2><p>Опубликованные материалы можно находить и скачивать без учётной записи.</p></article>
+</div>
+<p class="muted">Каждая организация разворачивает собственный независимый архив: отдельные пользователи, настройки, база данных и файлы.</p>
+
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+<div class="work-likes" data-work-likes data-work-id="{{ work.pk }}" data-liked="{{ work.viewer_liked|yesno:'true,false' }}">
+{% if work.like_allowed and user.is_authenticated %}
+<form class="work-like-form" method="post" action="{% url 'research:work_like' work.pk %}">{% csrf_token %}<button class="work-like-button{% if work.viewer_liked %} is-liked{% endif %}" type="submit" aria-pressed="{{ work.viewer_liked|yesno:'true,false' }}" aria-label="{% if work.viewer_liked %}Снять лайк{% else %}Поставить лайк{% endif %}"><span data-like-label>{% if work.viewer_liked %}Вам нравится{% else %}Нравится{% endif %}</span><span aria-hidden="true"> · </span><span data-like-count>{{ work.like_count|default:0 }}</span></button></form>
+{% else %}
+{% if work.like_allowed %}<details class="work-like-guest"><summary class="work-like-button">Нравится <span aria-hidden="true">·</span> <span data-like-count>{{ work.like_count|default:0 }}</span></summary><div class="work-like-signin"><p>Войдите, чтобы поставить лайк.</p><a class="button small" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Войти</a><a href="{% url 'accounts:register' 'reader' %}?next={{ request.get_full_path|urlencode }}">Зарегистрироваться как читатель</a></div></details>{% else %}<span class="work-like-count">Лайки: <strong data-like-count>{{ work.like_count|default:0 }}</strong></span>{% endif %}
+{% endif %}
+<span class="work-like-message" role="status" aria-live="polite"></span>
+</div>

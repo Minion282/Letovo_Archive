@@ -1,0 +1,10 @@
+<div class="grid work-grid archive-work-grid">
+{% for work in works %}{% with version=work.published_version %}
+<article class="card work-card">{% include 'research/assets_card_cover.html' with metadata=version %}<div class="card-meta"><span class="badge">{{ version.get_kind_display }}</span><span>{% if version.research_year %}Год работы: {{ version.research_year }}{% else %}Опубликовано: {{ work.published_at|date:'d.m.Y' }}{% endif %}</span></div>
+<p class="eyebrow">{{ work.division.name }} · {{ version.section.name }}{% if work.division.uses_topics and version.topic %} / {{ version.topic.name }}{% endif %}</p>
+<h3><a href="{% url 'research:public_detail' work.pk %}" title="{{ version.title }}">{{ version.title }}</a></h3>
+<p>{{ version.abstract|truncatechars:200 }}</p>
+{% if version.public_author %}<p class="muted">{{ version.public_author }}</p>{% endif %}
+<div class="work-card-footer">{% include 'research/work_like.html' %}<a class="button archive-open-work" href="{% url 'research:public_detail' work.pk %}" title="{{ version.title }}">Открыть работу</a></div>
+</article>{% endwith %}{% empty %}<div class="empty card"><h3>Здесь появятся первые исследования</h3><p>Опубликованные работы будут доступны всем посетителям. Попробуйте изменить фильтры или вернитесь позже.</p></div>{% endfor %}
+</div>

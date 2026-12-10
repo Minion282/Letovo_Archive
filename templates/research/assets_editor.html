@@ -1,0 +1,23 @@
+{% load static research_assets %}
+{% asset_editor_state work form as current_assets %}
+<link rel="stylesheet" href="{% static 'research-assets.css' %}">
+<section class="editor-section form-section assets-editor" data-research-assets data-covers-disabled="{% if not assets_allowed and request.user.role != 'CURATOR' %}true{% else %}false{% endif %}" data-work-id="{{ work.pk|default:'' }}" data-prepare-url="{{ document_prepare_url }}" data-prepare-token="{{ document_prepare_token }}" data-division-id="{{ document_division_id }}" data-attachments-input="{{ form.attachments.id_for_label }}" data-cover-input="{{ form.cover_image.id_for_label }}" data-upload-template="{% url 'research:upload_attachment' '00000000-0000-0000-0000-000000000000' %}" data-cover-template="{% url 'research:upload_cover' '00000000-0000-0000-0000-000000000000' %}">
+  <h2>Дополнительные материалы</h2>
+  {{ form.attachments }}{{ form.attachments.errors }}
+  <p class="helptext">До 20 файлов: PDF, DOCX, PPTX, JPEG, PNG или WebP. Документы до 25 МиБ, изображения до 5 МиБ.</p>
+  <ul class="assets-list" data-assets-list>{% for asset in current_assets.assets %}<li data-asset-id="{{ asset.id }}"><a href="{{ asset.url }}">{{ asset.name }}</a><button type="button" class="button small secondary" data-asset-remove>Убрать из этой версии</button></li>{% endfor %}</ul>
+  <input type="file" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png,.webp" multiple data-assets-files hidden>
+  <button type="button" class="button secondary" data-assets-add>{% if current_assets.assets %}Добавить ещё{% else %}Добавить материал{% endif %}</button>
+  <p class="assets-status helptext" data-assets-status role="status"></p>
+  <div class="notice" data-assets-error role="alert" hidden></div>
+  <div class="assets-cover-section">
+    <h2>Фотография карточки</h2>
+    {{ form.cover_image }}{{ form.cover_image.errors }}
+    {% if not assets_allowed %}<p class="helptext">Куратор скрыл фотографии карточек. Сохранённое изображение будет показано после разрешения куратора.</p>{% endif %}
+    <img class="assets-cover-preview" data-assets-cover-preview{% if current_assets.cover_url %} src="{{ current_assets.cover_url }}"{% else %} hidden{% endif %} alt="Предпросмотр фотографии карточки">
+    <input type="file" accept=".jpg,.jpeg,.png,.webp" data-assets-cover-file hidden>
+    <div class="actions"><button type="button" class="button secondary" data-assets-cover-add{% if not assets_allowed and request.user.role != 'CURATOR' %} disabled{% endif %}>Выбрать фотографию</button><button type="button" class="button secondary" data-assets-cover-remove{% if not current_assets.cover_url %} hidden{% endif %}>Убрать фотографию</button></div>
+    <p class="helptext">Размер — 1200 × 675 пикселей. JPEG, PNG или WebP до 5 МиБ. Подготовьте размер перед загрузкой. При разрешённых фотографиях это обязательное поле перед отправкой.</p>
+  </div>
+</section>
+<script src="{% static 'research-assets.js' %}" defer></script>

@@ -1,0 +1,13 @@
+{% load document_tags %}
+<div class="metadata">
+  <div class="document-meta-summary">
+    <p class="eyebrow">{{ metadata.get_kind_display }}{% if work.division %} · {{ work.division.name }}{% endif %}{% if metadata.section %} · {{ metadata.section.name }}{% endif %}{% if metadata.topic and work.division.uses_topics %} / {{ metadata.topic.name }}{% endif %}</p>
+    {% if not hide_title %}<h2>{{ metadata.title|default:'Без названия' }}</h2>{% endif %}
+    {% if metadata.public_author or metadata.research_year %}<dl class="metadata-facts">{% if metadata.public_author %}<div><dt>Автор</dt><dd>{{ metadata.public_author }}</dd></div>{% endif %}{% if metadata.research_year %}<div><dt>Год работы</dt><dd>{{ metadata.research_year }}</dd></div>{% endif %}</dl>{% endif %}
+    <div class="prose">{{ metadata.abstract|linebreaksbr }}</div>
+    {% if metadata.keywords %}<div class="tags" aria-label="Ключевые слова">{% for keyword in metadata.keyword_list %}<span class="badge">{{ keyword }}</span>{% endfor %}</div>{% endif %}
+  </div>
+  {% if metadata.body and metadata.kind != 'MATERIAL' %}{% rich_document metadata.body work metadata.annotations as document_html %}{% include 'research/document_readonly.html' with document_annotations=metadata.annotations %}{% endif %}
+  {% include 'research/assets_readonly.html' %}
+  {% if metadata.main_file %}<div class="document-file-summary"><p class="muted file-name">Файл: {{ metadata.original_name }}</p></div>{% elif metadata.kind == 'MATERIAL' %}<div class="document-file-summary"><p class="muted">Основной файл материала ещё не добавлен.</p></div>{% endif %}
+</div>

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Восстановить проверенную копию{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'document-editor.css' %}">{% endblock %}
+{% block content %}<div class="document-page document-confirmation-page research-confirmation"><a class="back-link" href="{% url 'research:detail' work.pk %}">Работа и история</a><h1>Восстановить проверенную копию</h1><div class="notice">Текущий текст черновика и состояния замечаний будут заменены проверенной копией версии {{ review.version.number }}. Название, аннотация, год, классификация и файлы сохранятся. Проверенная копия в истории останется неизменной.</div><form method="post" class="form card document-submit-form">{% csrf_token %}{% include 'includes/form_fields.html' %}<button class="button" type="submit">Восстановить текст и замечания</button><a class="button secondary" href="{% url 'research:detail' work.pk %}">Вернуться к работе</a></form></div>{% endblock %}

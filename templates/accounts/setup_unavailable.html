@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Требуется настройка сервера{% endblock %}{% block content %}
+<div class="account-page account-flow-page account-flow-setup-unavailable">
+<div class="narrow card"><h1>Требуется установочный токен</h1><p>Оператору необходимо задать случайный секрет SETUP_TOKEN в локальном окружении сервера и перезапустить приложение. После этого здесь появится форма создания архива.</p><a class="button" href="{% url 'archive:home' %}">На главную</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Подключиться к архиву{% endblock %}
+{% block content %}
+<div class="account-page account-choice-page">
+  <nav class="breadcrumb" aria-label="Путь"><a href="{% url 'accounts:profile' %}">Мой профиль</a></nav>
+  <header class="account-page-heading"><div><p class="eyebrow">Следующий шаг</p><h1>Подключиться к архиву</h1><p class="muted">Выберите роль и введите код раздела от куратора. Ваш аккаунт и лайки сохранятся.</p></div></header>
+  <div class="account-role-grid account-role-grid-two">
+    <article class="card account-role-card"><p class="eyebrow">Публикация работ</p><h2>Ученик</h2><p class="muted">Готовьте исследования и материалы и отправляйте их модератору.</p><a class="button" href="{% url 'accounts:connect' 'student' %}">Подключиться как ученик</a></article>
+    <article class="card account-role-card"><p class="eyebrow">Проверка работ</p><h2>Модератор</h2><p class="muted">Проверяйте работы учеников после одобрения вашей заявки куратором.</p><a class="button secondary" href="{% url 'accounts:connect' 'moderator' %}">Подать заявку модератора</a></article>
+  </div>
+</div>
+{% endblock %}

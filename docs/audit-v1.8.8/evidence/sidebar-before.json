@@ -1,0 +1,31 @@
+{
+  "image": {
+    "top": -2791.4375,
+    "bottom": -2768.9375,
+    "railTop": 468.8125,
+    "railBottom": 1231.8125,
+    "viewport": 1000,
+    "visible": false,
+    "scroll": 3284
+  },
+  "table": {
+    "top": -3128.4375,
+    "bottom": -3105.9375,
+    "railTop": 468.8125,
+    "railBottom": 1231.8125,
+    "viewport": 1000,
+    "visible": false,
+    "scroll": 3621
+  },
+  "material": {
+    "unresolved_comments": 2,
+    "visible_resolve_controls": 0,
+    "visible_text_editor": 0
+  },
+  "initial_rail": {
+    "top": 2952,
+    "height": 761,
+    "total": 3713
+  },
+  "javascript_errors": []
+}

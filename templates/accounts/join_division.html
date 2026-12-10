@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% load static %}{% block title %}Присоединиться к разделу{% endblock %}{% block content %}
+<div class="account-page account-flow-page account-flow-join-division">
+
+<div class="narrow"><p class="breadcrumb"><a href="{% url 'accounts:choose_division' %}">Мои разделы</a></p><div class="page-heading"><h1>Присоединиться к разделу</h1><p class="muted">Получите код раздела у куратора. Ваши работы и назначения в других разделах сохранятся.</p></div><form method="post" class="card form account-auth-form"{% if is_student %} data-publication-plan data-plan-url="{% url 'accounts:registration_plan' %}"{% endif %}>{% csrf_token %}{% include 'includes/form_fields.html' %}{% if is_student %}<p class="helptext" data-plan-message role="status">{% if form.plan_category %}Категория: {{ form.plan_category.name }}.{% else %}Введите код, затем выберите категорию и тему будущей работы.{% endif %}</p>{% if planning_error %}<p class="notice" role="alert">{{ planning_error }}</p>{% endif %}<button class="button secondary" type="submit" name="intent" value="refresh_plan" formnovalidate>Показать категории по коду</button>{% endif %}<p class="muted">{% if user.role == 'MODERATOR' %}Для проверки работ в новом разделе потребуется отдельное одобрение куратора.{% else %}В новом разделе куратор отдельно назначит вам модератора. До назначения можно готовить черновики.{% endif %}</p><button class="button" type="submit">Присоединиться</button></form></div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}{% if is_student %}<script src="{% static 'registration-plan.js' %}" defer></script>{% endif %}{% endblock %}

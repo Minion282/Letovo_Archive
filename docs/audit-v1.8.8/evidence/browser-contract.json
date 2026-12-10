@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "C004: delayed code response is ignored after clearing the code",
+    "C004: changing a code invalidates its plan and the new response still works",
+    "C005: image properties are visible after scrolling long comments",
+    "C005: table properties are visible in the same comment column",
+    "C006: Material has no text editor; unresolved comments remain visible and block resubmission",
+    "C006: explicit comment confirmations and a file allow publication as Material without losing review history",
+    "C002: moderator returns text-only Research as Material; the author can upload its file",
+    "C007: first-paragraph proposal for an empty file-only work is accepted, saved and published as Research"
+  ],
+  "javascript_errors": [],
+  "status": "passed"
+}

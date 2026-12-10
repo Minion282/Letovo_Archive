@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="account-auth-page account-registration">
+  <header class="account-auth-heading"><p class="eyebrow">{% if is_curator %}Первый запуск · шаг 1 из 2{% else %}Присоединиться к архиву{% endif %}</p><h1>{{ heading }}</h1>{% if is_curator %}<p class="muted">Первый куратор управляет архивом. После регистрации создание других кураторов станет недоступно.</p>{% elif is_reader %}<p class="muted">Читайте работы и ставьте лайки. Код раздела и одобрение куратора не нужны.</p>{% else %}<p class="muted">Получите код раздела у куратора. ФИО, почта и класс останутся закрытыми.</p>{% endif %}</header>
+  <form method="post" class="card form account-auth-form"{% if is_student %} data-publication-plan data-plan-url="{% url 'accounts:registration_plan' %}"{% endif %}>
+    {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}{% include 'includes/form_fields.html' %}
+    {% if is_student %}<div class="account-plan-feedback"><p class="helptext" data-plan-message role="status">{% if form.plan_category %}Категория: {{ form.plan_category.name }}.{% else %}Введите код, затем выберите категорию и тему будущей работы.{% endif %}</p>{% if planning_error %}<p class="notice" role="alert">{{ planning_error }}</p>{% endif %}<button class="button secondary" type="submit" name="intent" value="refresh_plan" formnovalidate>Показать категории по коду</button></div>{% endif %}
+    <div class="account-form-actions"><button class="button" type="submit">{% if is_curator %}Создать учётную запись куратора{% else %}Зарегистрироваться{% endif %}</button></div>
+  </form>
+  {% if is_reader %}<p class="account-auth-footer muted">Уже есть аккаунт? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if is_student %}<script src="{% static 'registration-plan.js' %}" defer></script>{% endif %}{% endblock %}

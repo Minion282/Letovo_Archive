@@ -1,0 +1,74 @@
+{% load static %}<!doctype html>
+<html lang="ru" data-theme="{{ archive_settings.theme|default:'forest' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Архив исследований{% endblock %}{% if archive_settings %} · {{ archive_settings.name }}{% endif %}</title>
+  <link rel="icon" href="{% url 'archive:favicon' %}?theme={{ archive_settings.theme|default:'forest' }}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'fonts/Manrope-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'ui-design.css' %}">
+  <link rel="stylesheet" href="{% static 'archive-design.css' %}">
+  <link rel="stylesheet" href="{% static 'accounts-design.css' %}">
+  <link rel="stylesheet" href="{% static 'research-design.css' %}">
+  <link rel="stylesheet" href="{% static 'editor-sidebar-v185.css' %}">
+  <link rel="stylesheet" href="{% static 'review-fields-v185.css' %}">
+  <link rel="stylesheet" href="{% static 'division-navigation.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию страницы</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="{% url 'archive:home' %}" title="{{ archive_settings.name|default:'Архив исследований' }}">
+      {% if archive_settings.logo %}<img class="organization-logo" src="{% url 'archive:logo' %}" alt="Логотип {{ archive_settings.name }}">{% endif %}
+      <span class="brand-name">{{ archive_settings.name|default:'Архив исследований' }}</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Основная навигация">
+      {% if navigation_divisions %}<div class="division-nav-window">
+        <button class="division-nav-control" type="button" data-division-direction="-1" aria-label="Предыдущие разделы" aria-controls="desktop-divisions" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
+        <div class="division-scroll desktop-division-scroll" id="desktop-divisions" aria-label="Разделы архива">
+          {% for division in navigation_divisions %}<a class="header-division-link" title="{{ division.name }}" href="{% url 'archive:division_detail' division.pk %}"{% if current_division.pk == division.pk %} aria-current="page"{% endif %}><span class="header-division-name">{{ division.name }}</span></a>{% endfor %}
+        </div>
+        <button class="division-nav-control" type="button" data-division-direction="1" aria-label="Следующие разделы" aria-controls="desktop-divisions" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+      </div>{% endif %}
+      <div class="header-account-actions">
+      {% if user.is_authenticated %}
+        <a class="button small header-account-button" href="{% url 'accounts:profile' %}"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>Мой профиль</a>
+        <form class="inline" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="button small header-account-button" type="submit">Выйти</button></form>
+      {% else %}<a class="button small header-account-button header-login" href="{% url 'accounts:login' %}">Войти</a>{% endif %}
+      </div>
+    </nav>
+    <details class="mobile-menu">
+      <summary>Меню</summary>
+      <nav aria-label="Мобильная навигация">
+        {% if navigation_divisions %}<div class="division-scroll mobile-division-scroll" aria-label="Разделы архива">
+          {% for division in navigation_divisions %}<a class="header-division-link" title="{{ division.name }}" href="{% url 'archive:division_detail' division.pk %}"{% if current_division.pk == division.pk %} aria-current="page"{% endif %}><span class="header-division-name">{{ division.name }}</span></a>{% endfor %}
+        </div>{% endif %}
+        <div class="mobile-account-actions">
+        {% if user.is_authenticated %}
+          <a class="button small header-account-button" href="{% url 'accounts:profile' %}"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %}>Мой профиль</a>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="button small header-account-button" type="submit">Выйти</button></form>
+        {% else %}<a class="button small header-account-button header-login" href="{% url 'accounts:login' %}">Войти</a>{% endif %}
+        </div>
+      </nav>
+    </details>
+  </div>
+</header>
+<main id="main" class="container" tabindex="-1">
+  {% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}{% if message.level >= 30 and user.is_authenticated and user.role != 'CURATOR' %}{% include 'includes/curator_contact.html' %}{% endif %}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div><strong>Архив исследований</strong><span>{% if archive_settings %}{{ archive_settings.name }}{% else %}Школьные исследования и проекты{% endif %}</span></div>
+  </div>
+</footer>
+{% if user.is_authenticated and user.role != 'READER' %}{% if request.resolver_match.url_name != 'index' and request.resolver_match.url_name != 'dashboard' %}
+<nav class="workspace-return" aria-label="Возврат к работам"><a class="dashboard-return" href="{% url 'accounts:dashboard' %}" aria-label="Вернуться в личный кабинет">В личный кабинет</a></nav>
+{% endif %}{% endif %}
+<script src="{% static 'division-navigation.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

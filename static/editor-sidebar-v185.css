@@ -1,0 +1,16 @@
+/* Properties belong to the comment column, never to a floating overlay. */
+.document-widget .document-sidebar {position:sticky;top:calc(var(--document-sticky-top,12px) + var(--document-toolbar-height,120px) + 12px);align-self:start;max-height:calc(100dvh - var(--document-sticky-top,12px) - var(--document-toolbar-height,120px) - 30px);overflow-y:auto;overscroll-behavior:contain;}
+.document-widget .document-image-inspector,.document-widget .document-table-inspector {position:static;inset:auto;max-height:none;width:100%;max-width:100%;margin:0 0 22px;padding:0 0 22px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent;}
+.document-widget .document-table-fields {gap:12px;}
+.document-widget .document-table-column-widths {grid-template-columns:1fr;}
+.document-widget .document-image-inspector-heading {margin-bottom:16px;}
+.document-widget .document-image-inspector-fields {grid-template-columns:1fr;}
+@media(max-width:1059px){.document-widget .document-sidebar {position:static;max-height:none;overflow:visible;}}
+
+.material-review-notice {display:none;}
+[data-material-review='true'] .material-review-notice {display:block; margin-bottom:20px;}
+[data-material-review='true'] .document-heading,
+[data-material-review='true'] .document-toolbar,
+[data-material-review='true'] .document-main {display:none;}
+[data-material-review='true'] .document-layout {grid-template-columns:minmax(0,760px);}
+[data-material-review='true'] .document-widget .document-sidebar {position:static;width:100%;max-height:none;overflow:visible;}

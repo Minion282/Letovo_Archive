@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="account-page account-choice-page">
+<header class="account-page-heading"><div><p class="eyebrow">Присоединиться к сообществу</p><h1>Ваша роль в архиве</h1><p class="muted">Для чтения код не нужен. Для публикации и проверки получите код раздела у куратора.</p></div></header>
+<div class="account-role-grid">
+  <article class="card account-role-card account-role-featured"><p class="eyebrow">Без кода</p><h2>Читатель</h2><p class="muted">Читайте опубликованные работы и ставьте лайки. Позже можно подключиться к разделу из профиля.</p><a class="button" href="{% url 'accounts:register' 'reader' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрироваться как читатель</a></article>
+  <article class="card account-role-card"><p class="eyebrow">По коду куратора</p><h2>Ученик</h2><p class="muted">Готовьте исследования, отправляйте их на проверку и публикуйте результаты.</p><a class="button secondary" href="{% url 'accounts:register' 'student' %}">Зарегистрироваться как ученик</a></article>
+  <article class="card account-role-card"><p class="eyebrow">После одобрения</p><h2>Модератор</h2><p class="muted">Помогайте ученикам совершенствовать работы. Заявку рассмотрит куратор раздела.</p><a class="button secondary" href="{% url 'accounts:register' 'moderator' %}">Подать заявку модератора</a></article>
+</div>
+</div>
+{% endblock %}

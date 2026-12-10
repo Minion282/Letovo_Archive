@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if work %}Редактирование черновика{% else %}Новая работа{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'document-editor.css' %}">{% endblock %}
+{% block content %}
+<div class="research-editor document-page research-edit-page">
+  <a class="back-link" href="{% if work %}{% url 'research:detail' work.pk %}{% else %}{% url 'research:index' %}{% endif %}">Назад к {% if work %}работе{% else %}списку работ{% endif %}</a>
+  <div class="page-heading"><div><p class="eyebrow">{% if request.user.role == 'CURATOR' and work.current_version_id %}Редакция куратора{% else %}Черновик{% endif %} · {{ division.name }} · Доступен автору и куратору</p><h1>{% if work %}Редактировать работу{% else %}Добавить работу{% endif %}</h1><p class="muted">{% if request.user.role == 'CURATOR' and work.current_version_id and work.status != 'DRAFT' and work.status != 'CHANGES_REQUESTED' %}Автосохранение сохраняет рабочую копию. Кнопка «Сохранить новую редакцию» создаёт версию в истории{% if work.status == 'PUBLISHED' %} и сразу обновляет публичную работу{% endif %}.{% else %}Сохраните то, что уже готово. Отправка на проверку и публикация подтверждаются отдельно.{% endif %}</p></div></div>
+  {% if topics_refreshed %}<div class="notice" role="status">Темы обновлены для выбранной категории. Введённые данные сохранены в форме; черновик ещё не сохранён.{% if refresh_upload_lost %} Выбранный новый файл нужно выбрать повторно. Сохранённый ранее файл не изменён.{% endif %}</div>{% endif %}
+  {% if draft.section and not draft.section.is_active %}<div class="notice">Категория архивирована. Перед новой отправкой выберите активную категорию.</div>{% elif draft.topic and not draft.topic.is_active %}<div class="notice">Тема архивирована. Выберите активную тему или оставьте поле пустым.</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="form card document-editor-form" data-research-editor data-topics-url="{{ topics_url }}" data-account-name="{{ account_name }}">
+    {% csrf_token %}{{ form.metadata_comments }}{{ form.metadata_comments.errors }}{{ form.expected_revision }}{{ form.expected_revision.errors }}{{ form.non_field_errors }}{% if form.non_field_errors %}{% include 'includes/curator_contact.html' %}{% endif %}
+    {% include 'research/metadata_comments.html' with comments=metadata_comment_rows resolving=True %}
+    <section class="editor-section form-section" aria-labelledby="research-work-info">
+      <h2 id="research-work-info">О работе</h2>
+      <div class="field">{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}<span class="helptext" id="{{ form.title.auto_id }}_helptext">{{ form.title.help_text }}</span></div>
+      <div class="field">{{ form.abstract.label_tag }}{{ form.abstract }}{{ form.abstract.errors }}<span class="helptext" id="{{ form.abstract.auto_id }}_helptext">{{ form.abstract.help_text }}</span></div>
+      <div class="field-grid">
+        <div class="field">{{ form.kind.label_tag }}{{ form.kind }}{{ form.kind.errors }}</div>
+        <div class="field">{{ form.research_year.label_tag }}{{ form.research_year }}{{ form.research_year.errors }}<span class="helptext" id="{{ form.research_year.auto_id }}_helptext">{{ form.research_year.help_text }}</span></div>
+      </div>
+    </section>
+    <section class="editor-section form-section document-text-section" aria-label="Текст исследования и замечания" data-research-body{% if is_material %} data-material-review="true"{% if not material_document_comments %} hidden style="display:none"{% endif %}{% endif %}>
+      <div class="material-review-notice"><h2>Замечания к прежнему тексту</h2><p class="helptext">Исправьте файл материала с учётом замечаний и отметьте их выполненными. Предложения текста можно подтвердить в карточках правок. Проверенная копия с исходными замечаниями остаётся в истории.</p></div>
+      {{ form.document_body.errors }}{{ form.document_comments.errors }}
+      {% include 'research/document_widget.html' %}
+      <noscript>{% if is_material %}<style>[data-material-review] .document-widget{display:none}</style>{% for note in material_document_comments %}<div class="review-note-item"><p>{{ note.text|linebreaksbr }}</p>{% if note.kind == 'suggestion' and note.suggestion.text %}<blockquote>{{ note.suggestion.text|linebreaksbr }}</blockquote>{% endif %}<label class="review-resolve-control"><input type="checkbox" name="resolved_document_comment" value="{{ note.id }}"><span>Исправлено в файле материала</span></label></div>{% endfor %}{% else %}<div class="notice">JavaScript отключён. Доступно редактирование обычного текста. При сохранении форматирование, встроенные изображения и выделения замечаний текущего черновика заменятся обычным текстом, а замечания текущего черновика будут отмечены выполненными. Исходная проверенная копия с замечаниями сохраняется в истории.</div><input type="hidden" name="document_plain_mode" value="1">{{ form.document_plain_text.label_tag }}{{ form.document_plain_text }}{{ form.document_plain_text.errors }}{% endif %}</noscript>
+    </section>
+    <section class="editor-section form-section" aria-labelledby="research-work-classification">
+      <h2 id="research-work-classification">Категория и поиск</h2>
+      <div class="field-grid">
+        <div class="field">{{ form.section.label_tag }}{{ form.section }}{{ form.section.errors }}</div>
+        <div class="field"{% if not division.uses_topics %} hidden style="display:none"{% endif %}>{{ form.topic.label_tag }}{{ form.topic }}{{ form.topic.errors }}<span class="helptext" id="{{ form.topic.auto_id }}_helptext" data-topic-help aria-live="polite">{{ form.topic.help_text }}</span></div>
+      </div>
+      <div data-topic-refresh{% if not division.uses_topics %} hidden style="display:none"{% endif %}><button class="button secondary" type="submit" name="intent" value="refresh_topics" formnovalidate>Обновить темы</button><span class="helptext">Если темы не обновляются автоматически, нажмите кнопку. Если вы уже выбрали новый файл, после обновления выберите его повторно.</span></div>
+      <div class="field">{{ form.keywords.label_tag }}{{ form.keywords }}{{ form.keywords.errors }}<span class="helptext" id="{{ form.keywords.auto_id }}_helptext">{{ form.keywords.help_text }}</span></div>
+    </section>
+    <section class="editor-section form-section" aria-labelledby="research-work-author">
+      <h2 id="research-work-author">Автор</h2>
+      <div class="field checkbox-row"><label for="{{ form.use_account_name.id_for_label }}">{{ form.use_account_name }}{{ form.use_account_name.label }}</label>{{ form.use_account_name.errors }}<span class="helptext" id="{{ form.use_account_name.auto_id }}_helptext">{{ form.use_account_name.help_text }}</span></div>
+      <p class="notice" data-account-name-preview>Имя в профиле: <strong>{{ account_name }}</strong></p>
+      <div class="field">{{ form.public_author.label_tag }}{{ form.public_author }}{{ form.public_author.errors }}<span class="helptext" id="{{ form.public_author.auto_id }}_helptext">{{ form.public_author.help_text }}</span></div>
+      <div class="field checkbox-row" data-manual-author-consent><label for="{{ form.public_author_consent.id_for_label }}">{{ form.public_author_consent }}{{ form.public_author_consent.label }}</label>{{ form.public_author_consent.errors }}</div>
+    </section>
+    <section class="editor-section form-section" data-material-file{% if not is_material %} hidden style="display:none"{% endif %} aria-labelledby="research-material-file">
+      <h2 id="research-material-file">Файл материала</h2>
+      <div class="field">{{ form.main_file.label_tag }}{{ form.main_file }}{{ form.main_file.errors }}<span class="helptext" id="{{ form.main_file.auto_id }}_helptext">{{ form.main_file.help_text }}</span></div>
+      {% if draft.main_file %}<p class="notice">Сохранённый файл: <a href="{% url 'research:draft_download' work.pk %}">{{ draft.original_name }}</a>. Новый файл заменит его после сохранения.</p>{% endif %}
+    </section>
+    {% include 'research/assets_editor.html' %}
+    <div class="notice">После публикации имя автора, описание, текст, изображения и загруженные материалы будут доступны всем посетителям архива.</div>
+    <div class="editor-actions actions"><p class="helptext">Сначала сохраните изменения. Отправить работу на проверку можно из её карточки.</p><button class="button" type="submit" name="intent" value="save">{% if request.user.role == 'CURATOR' and work.current_version_id and work.status != 'DRAFT' and work.status != 'CHANGES_REQUESTED' %}Сохранить новую редакцию{% else %}Сохранить черновик{% endif %}</button></div>
+  </form>
+</div>
+<script src="{% static 'research-editor.js' %}" defer></script>
+{% endblock %}

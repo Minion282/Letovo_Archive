@@ -1,0 +1,32 @@
+from django.urls import path
+from . import views, edit_views, dashboard, document_views, assets_views, likes_views, moderator_students
+app_name = 'research'
+urlpatterns = [
+    path('',dashboard.index,name='index'),
+    path('students/',moderator_students.assigned_students,name='moderator_students'),
+    path('new/',edit_views.new,name='new'),
+    path('new/prepare/',edit_views.prepare_document,name='prepare_document'),
+    path('<uuid:pk>/autosave/',edit_views.autosave,name='autosave'),
+    path('topics/',edit_views.topics,name='topics'),
+    path('notifications/',views.notifications,name='notifications'),
+    path('notifications/read/<int:pk>/',views.notification_read,name='notification_read'),
+    path('public/<uuid:pk>/',views.public_detail,name='public_detail'),
+    path('public/<uuid:pk>/like/',likes_views.work_like,name='work_like'),
+    path('public/<uuid:pk>/download/',views.public_download,name='public_download'),
+    path('<uuid:pk>/',views.detail,name='detail'),
+    path('<uuid:pk>/edit/',edit_views.edit,name='edit'),
+    path('<uuid:pk>/delete/',views.delete,name='delete'),
+    path('<uuid:pk>/submit/',views.submit,name='submit'),
+    path('<uuid:pk>/recall/',views.recall,name='recall'),
+    path('<uuid:pk>/decision/',views.decision,name='decision'),
+    path('<uuid:pk>/visibility/',views.visibility,name='visibility'),
+    path('<uuid:pk>/versions/<uuid:version_pk>/download/',views.version_download,name='version_download'),
+    path('<uuid:pk>/draft/download/',views.draft_download,name='draft_download'),
+    path('<uuid:pk>/attachments/',assets_views.upload_attachment,name='upload_attachment'),
+    path('<uuid:pk>/attachments/<uuid:attachment_pk>/',assets_views.attachment_download,name='attachment_download'),
+    path('<uuid:pk>/cover/',assets_views.upload_cover,name='upload_cover'),
+    path('<uuid:pk>/cover/<uuid:image_pk>/',assets_views.cover_image,name='cover_image'),
+    path('<uuid:pk>/images/',document_views.upload_image,name='upload_image'),
+    path('<uuid:pk>/images/<uuid:image_pk>/',document_views.document_image,name='document_image'),
+    path('<uuid:pk>/versions/<uuid:version_pk>/restore-review/',document_views.restore_review,name='restore_review'),
+]

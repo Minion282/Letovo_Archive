@@ -1,0 +1,30 @@
+# Requires Docker Compose 2.24.4+ for !reset.
+services:
+  migrate:
+    environment:
+      DEBUG: "0"
+      HTTP_LOCAL: "0"
+      DEMO_MODE: "0"
+  web:
+    ports: !reset []
+    environment:
+      DEBUG: "0"
+      HTTP_LOCAL: "0"
+      DEMO_MODE: "0"
+  proxy:
+    image: nginx:1.28.1-alpine
+    environment:
+      ARCHIVE_HOST: ${ARCHIVE_HOST:?Set the archive hostname}
+      MAX_REQUEST_BYTES: ${MAX_REQUEST_BYTES:-27262976}
+      NGINX_ENVSUBST_FILTER: "^(ARCHIVE_HOST|MAX_REQUEST_BYTES)$$"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./scripts/nginx/archive.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_CERT_PATH:?Set TLS_CERT_PATH}:/etc/nginx/tls/fullchain.pem:ro
+      - ${TLS_KEY_PATH:?Set TLS_KEY_PATH}:/etc/nginx/tls/privkey.pem:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Удалить работу{% endblock %}
+{% block content %}
+<div class="narrow page-stack">
+  <a class="back-link" href="{% url 'research:detail' work.pk %}">Вернуться к работе</a>
+  <div class="page-heading"><h1>Удалить работу</h1><p class="lead">{{ work.title }}</p><span class="badge">{{ work.get_status_display }}</span></div>
+  <section class="card"><h2>Работа будет удалена полностью</h2><p>Удалятся черновик, все отправленные версии, замечания, решения, лайки и связанные файлы. Ссылка на опубликованную работу перестанет открываться.</p><p><strong>Восстановить работу через приложение будет невозможно.</strong></p></section>
+  <form method="post" class="form card">{% csrf_token %}{% include 'includes/form_fields.html' %}<div class="actions"><button class="button danger" type="submit">Удалить навсегда</button><a class="button secondary" href="{% url 'research:detail' work.pk %}">Отмена</a></div></form>
+</div>
+{% endblock %}

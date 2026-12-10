@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}{% if available_division_count >= 2 %}Сменить раздел{% else %}Выбрать раздел{% endif %}{% endblock %}{% block content %}
+<div class="account-page account-flow-page account-flow-choose-division">
+
+<div class="narrow page-stack"><div class="page-heading"><p class="eyebrow">Личный кабинет</p><h1>{% if selected_division and available_division_count >= 2 %}Сменить раздел{% else %}Выбрать раздел{% endif %}</h1><p class="muted">Работы, назначения и проверка относятся к выбранному разделу. Переключиться можно в любой момент.</p></div>
+{% if available_divisions %}<form method="post" class="card form">{% csrf_token %}{% include 'includes/form_fields.html' %}<button class="button" type="submit">Открыть раздел</button></form>{% else %}<section class="card"><h2>Доступных разделов пока нет</h2><p>{% if user.role == 'CURATOR' %}Создайте или восстановите раздел организации в настройках архива. <a href="{% url 'archive:division_settings' %}">Открыть настройки разделов</a>{% else %}Чтобы присоединиться по коду, откройте свой профиль. Если ваш раздел закрыт, обратитесь к куратору. <a href="{% url 'accounts:profile' %}">Открыть мой профиль</a>{% endif %}</p>{% if user.role != 'CURATOR' %}{% include 'includes/curator_contact.html' %}{% endif %}</section>{% endif %}
+{% if user.role != 'CURATOR' and available_division_count >= 2 %}<section class="card"><h2>Другой раздел</h2><p class="muted">Используйте эту же учётную запись для работы в нескольких разделах.</p><a class="button secondary" href="{% url 'accounts:join_division' %}">Присоединиться по коду</a></section>{% elif user.role == 'CURATOR' %}<p><a href="{% url 'accounts:users' %}">Все пользователи организации</a></p>{% endif %}</div>
+
+</div>
+{% endblock %}

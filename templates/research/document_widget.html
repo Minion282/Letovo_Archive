@@ -1,0 +1,104 @@
+{% load static %}
+{% with widget_id=document_widget_id|default:'research-document' mode=document_mode|default:'edit' %}
+{% with initial_id=widget_id|add:'-initial' %}
+<link rel="stylesheet" href="{% static 'document-editor.css' %}">
+<section id="{{ widget_id }}" class="document-widget" data-document-widget data-mode="{{ mode }}" data-initial-id="{{ initial_id }}" data-body-input-id="{{ document_field_body.id_for_label }}" data-comments-input-id="{{ document_field_comments.id_for_label }}" data-image-upload-url="{{ document_image_upload_url|default:'' }}" data-prepare-url="{{ document_prepare_url|default:'' }}" data-prepare-token="{{ document_prepare_token|default:'' }}" data-autosave-url="{{ document_autosave_url|default:'' }}" data-division-id="{{ document_division_id|default:'' }}" data-work-id="{{ document_work_id|default:'' }}" data-max-image-bytes="{{ document_max_image_bytes|default:5242880 }}" aria-label="Документ исследования">
+  {{ document_field_body }}{{ document_field_body.errors }}
+  {{ document_field_comments }}{{ document_field_comments.errors }}
+  {{ document_initial|json_script:initial_id }}
+  <div class="document-heading">
+    <div><h2>Текст работы</h2><p>{% if mode == 'review' %}Выделите фрагмент — он сразу подсветится жёлтым. Для замечания к нескольким местам выделите первое и нажмите «Запомнить фрагмент», затем выберите следующее. «Добавить замечание» свяжет все выбранные места.{% elif mode == 'read' %}Сохранённая версия документа.{% else %}Пишите, оформляйте текст и добавляйте изображения. Текст и данные черновика сохраняются автоматически.{% endif %}</p></div>
+    <span class="document-status" data-document-status role="status" aria-live="polite">Редактор загружается…</span>
+  </div>
+  <div class="document-error" data-document-error role="alert" hidden></div>
+  <button class="button small secondary" type="button" data-document-autosave-retry hidden>Повторить сохранение</button>
+  <div class="document-toolbar" role="toolbar" aria-label="{% if mode == 'review' %}Замечания к документу{% else %}Форматирование документа{% endif %}">
+    {% if mode == 'edit' %}
+    <div class="document-toolbar-row">
+      <div class="document-menu-group document-tool-group">
+        <label class="document-format-label" for="{{ widget_id }}-format">Стиль</label>
+        <select id="{{ widget_id }}-format" class="document-select" data-document-format aria-label="Стиль абзаца"><option value="paragraph">Обычный текст</option><option value="heading-1">Заголовок 1</option><option value="heading-2">Заголовок 2</option><option value="heading-3">Заголовок 3</option><option value="heading-4">Заголовок 4</option><option value="heading-5">Заголовок 5</option><option value="heading-6">Заголовок 6</option><option value="codeBlock">Блок кода</option><option value="blockquote">Цитата</option></select>
+        <select class="document-select document-font-family" data-document-font aria-label="Шрифт"><option value="Manrope">Manrope</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select>
+        <select class="document-select document-font-size" data-document-font-size aria-label="Размер шрифта"><option value="10">10</option><option value="12">12</option><option value="14" selected>14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="40">40</option></select>
+      </div>
+      <div class="document-tool-group">
+        <button class="document-tool document-tool-bold" type="button" data-document-command="bold" aria-pressed="false" title="Жирный, Ctrl+B">Жирный</button>
+        <button class="document-tool document-tool-italic" type="button" data-document-command="italic" aria-pressed="false" title="Курсив, Ctrl+I">Курсив</button>
+        <button class="document-tool document-tool-underline" type="button" data-document-command="underline" aria-pressed="false" title="Подчёркивание, Ctrl+U">Подчеркнуть</button>
+        <button class="document-tool" type="button" data-document-command="strike" aria-pressed="false">Зачеркнуть</button>
+        <button class="document-tool" type="button" data-document-command="code" aria-pressed="false">Выделение</button>
+      </div>
+      <div class="document-tool-group">
+        <select class="document-select document-color" data-document-color aria-label="Цвет текста"><option value="#172c25">Обычный цвет</option><option value="#146b4f">Зелёный</option><option value="#1d4ed8">Синий</option><option value="#b42318">Красный</option><option value="#9333a3">Фиолетовый</option><option value="#6b7280">Серый</option></select>
+        <button class="document-tool" type="button" data-document-command="clearFormatting">Убрать оформление</button>
+      </div>
+    </div>
+    <div class="document-toolbar-row">
+      <div class="document-tool-group">
+        <select class="document-select document-alignment" data-document-alignment aria-label="Выравнивание абзаца"><option value="left">По левому краю</option><option value="center">По центру</option><option value="right">По правому краю</option><option value="justify">По ширине</option></select>
+        <select class="document-select document-line-height" data-document-line-height aria-label="Межстрочный интервал"><option value="1">Интервал 1</option><option value="1.15">Интервал 1,15</option><option value="1.5" selected>Интервал 1,5</option><option value="2">Интервал 2</option></select>
+      </div>
+      <div class="document-tool-group">
+        <button class="document-tool" type="button" data-document-command="bulletList" aria-pressed="false">Список</button><button class="document-tool" type="button" data-document-command="orderedList" aria-pressed="false">Нумерация</button><select class="document-select" data-document-list-style aria-label="Вид нумерации"><option value="1">1, 2, 3</option><option value="a">a, b, c</option><option value="A">A, B, C</option><option value="i">i, ii, iii</option><option value="I">I, II, III</option></select>
+        <button class="document-tool" type="button" data-document-command="outdent" title="Уменьшить вложенность списка">Меньше отступ</button><button class="document-tool" type="button" data-document-command="indent" title="Увеличить вложенность списка">Больше отступ</button>
+        <button class="document-tool" type="button" data-document-command="link" aria-pressed="false">Ссылка</button><button class="document-tool" type="button" data-document-command="image">Изображение</button>
+      </div>
+      <div class="document-tool-group"><button class="document-tool" type="button" data-document-command="table">Таблица</button></div>
+      <div class="document-tool-group"><button class="document-tool" type="button" data-document-command="undo" aria-label="Отменить последнее изменение">Отменить</button><button class="document-tool" type="button" data-document-command="redo" aria-label="Повторить отменённое изменение">Повторить</button></div>
+    </div>
+    <input type="file" accept="image/png,image/jpeg,image/webp" multiple data-document-image-input hidden>
+    {% elif mode == 'review' %}
+    <div class="document-toolbar-row"><p class="document-selection-hint" data-document-selection-hint>Выделите текст, изображение или их сочетание.</p><button type="button" class="button small secondary" data-document-capture-fragment disabled>Запомнить фрагмент</button><button type="button" class="button small secondary" data-document-clear-fragments disabled>Сбросить фрагменты</button><button type="button" class="button small" data-document-add-comment disabled>Добавить замечание</button><span data-document-fragment-count class="helptext" role="status"></span></div>
+    {% else %}<p class="document-selection-hint">Документ доступен только для чтения.</p>{% endif %}
+  </div>
+  {% if mode == 'edit' %}
+  <div class="document-link-panel document-image-insert-panel" data-document-image-insert-panel hidden>
+    <h3>Добавить изображение</h3>
+    <div class="document-image-controls">
+      <div><label for="{{ widget_id }}-insert-layout">Обтекание текстом</label><select id="{{ widget_id }}-insert-layout" data-document-insert-layout><option value="block">Нет</option><option value="wrap">Да</option></select></div>
+      <div hidden><label for="{{ widget_id }}-insert-side">Положение изображения</label><select id="{{ widget_id }}-insert-side" data-document-insert-side disabled><option value="left">Слева</option><option value="right">Справа</option></select></div>
+    </div>
+    <p class="helptext">Обтекание позволяет писать несколько строк и абзацев рядом с изображением. Размещение можно изменить после вставки.</p>
+    <div class="document-comment-actions"><button type="button" class="button small" data-document-image-choose>Выбрать файл</button><button type="button" class="button small secondary" data-document-image-insert-cancel>Отмена</button></div>
+  </div>
+  <div class="document-link-panel" data-document-link-panel hidden><label for="{{ widget_id }}-link">Адрес ссылки</label><div class="document-inline-controls"><input id="{{ widget_id }}-link" type="url" placeholder="https://example.org" data-document-link-input><button type="button" class="button small" data-document-link-apply>Применить</button><button type="button" class="button small secondary" data-document-link-remove>Убрать ссылку</button><button type="button" class="button small tertiary" data-document-link-cancel>Закрыть</button></div></div>
+
+  {% endif %}
+  <div class="document-layout">
+    <div class="document-main"><div class="document-surface" data-document-surface aria-label="Текст исследования"></div><p class="document-help">{% if mode == 'edit' %}Для быстрого оформления используйте **жирный**, *курсив*, списки и цитаты. Таблицу и изображения можно настроить в боковой панели. Изображения: PNG, JPEG и WebP, до {{ document_image_limit_mib|default:5 }} МиБ. Дополнительные материалы добавляются ниже.{% elif mode == 'review' %}Выделите фрагмент для замечания или начните печатать, чтобы предложить исправление. Автор должен подтвердить предложенный текст. Общее замечание ко всей работе укажите в форме решения.{% endif %}</p></div>
+    <aside class="document-sidebar" aria-label="Инструменты документа и замечания">
+      {% if mode == 'edit' %}
+      <section class="document-image-description document-image-inspector" data-document-image-description hidden aria-label="Настройки изображения">
+        <div class="document-image-inspector-heading"><h3>Изображение</h3><button class="button small secondary" type="button" data-document-image-close>Готово</button></div>
+        <div class="document-image-inspector-fields document-image-controls">
+          <div><label for="{{ widget_id }}-image-width">Ширина, пиксели</label><input id="{{ widget_id }}-image-width" type="number" min="120" max="1200" step="1" data-document-image-width placeholder="Авто"></div>
+          <div><label for="{{ widget_id }}-image-layout">Обтекание текстом</label><select id="{{ widget_id }}-image-layout" data-document-image-layout><option value="block">Нет</option><option value="wrap">Да</option></select></div>
+          <div hidden><label for="{{ widget_id }}-image-float">Положение изображения</label><select id="{{ widget_id }}-image-float" data-document-image-float><option value="left">Слева</option><option value="right">Справа</option></select></div>
+        </div>
+        <p class="helptext">Обтекание размещает текст рядом с изображением. Изменения сохраняются автоматически.</p>
+      </section>
+      <section class="document-table-inspector" data-document-table-inspector hidden aria-label="Настройки таблицы">
+        <div class="document-image-inspector-heading"><h3>Таблица</h3><button class="button small secondary" type="button" data-table-close>Готово</button></div>
+        <p class="helptext" data-table-shape-hint></p>
+        <div class="document-table-fields">
+          <label class="full-width">Положение<select data-table-alignment><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select></label>
+          <label>Строки<input type="number" min="1" max="20" step="1" data-table-rows></label>
+          <label>Столбцы<input type="number" min="1" max="20" step="1" data-table-columns></label>
+        </div>
+        <h4>Ширина столбцов, пиксели</h4><p class="helptext">От 40 до 1200 пикселей для каждого столбца. Ширина таблицы равна сумме этих значений.</p>
+        <div class="document-table-column-widths" data-table-column-widths></div>
+        <button class="button small danger" type="button" data-table-delete>Удалить таблицу</button>
+      </section>
+      {% endif %}
+      <div class="document-sidebar-head"><h3>Замечания к фрагментам</h3><span class="badge" data-document-comment-count>0</span></div>
+      {% if mode == 'review' %}<p class="document-selection-preview" data-document-selection-preview hidden></p>{% endif %}
+      {% if mode == 'edit' %}<p class="document-comment-instruction">Исправьте фрагмент, затем отметьте замечание выполненным. Исправления и отметки сохраняются автоматически.</p>{% endif %}
+      <div class="document-comment-composer" data-document-comment-composer hidden><p class="document-comment-quote" data-document-anchor-preview></p><label for="{{ widget_id }}-comment">Замечание к выделенному фрагменту</label><textarea id="{{ widget_id }}-comment" rows="4" maxlength="3000" data-document-comment-input></textarea><div class="document-comment-actions"><button type="button" class="button small" data-document-comment-save>Добавить</button><button type="button" class="button small secondary" data-document-comment-cancel>Отмена</button></div></div>
+      <div class="document-comment-list" data-document-comment-list></div>
+      <p class="document-empty-comments" data-document-empty-comments>{% if mode == 'review' %}Замечаний к фрагментам пока нет.{% else %}Нет невыполненных замечаний.{% endif %}</p>
+    </aside>
+  </div>
+  <noscript><p class="notice">Для редактирования документа и замечаний включите JavaScript в браузере.</p></noscript>
+</section>
+<script src="{% static 'document-editor.js' %}" defer></script>
+{% endwith %}{% endwith %}

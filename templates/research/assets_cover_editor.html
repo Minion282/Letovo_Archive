@@ -1,0 +1,13 @@
+{% load static research_assets %}
+{% asset_editor_state work form as current_assets %}
+<link rel="stylesheet" href="{% static 'research-assets.css' %}">
+<section class="assets-editor assets-cover-section" data-research-assets data-covers-disabled="{% if not assets_allowed and request.user.role != 'CURATOR' %}true{% else %}false{% endif %}" data-work-id="{{ work.pk }}" data-cover-input="{{ form.review_cover_image.id_for_label }}" data-cover-template="{% url 'research:upload_cover' '00000000-0000-0000-0000-000000000000' %}">
+  <h3>Фотография карточки</h3>
+  {{ form.review_cover_image }}{{ form.review_cover_image.errors }}
+  <img class="assets-cover-preview" data-assets-cover-preview{% if current_assets.cover_url %} src="{{ current_assets.cover_url }}"{% else %} hidden{% endif %} alt="Предпросмотр фотографии карточки">
+  <input type="file" accept=".jpg,.jpeg,.png,.webp" data-assets-cover-file hidden>
+  <div class="actions"><button type="button" class="button secondary" data-assets-cover-add{% if not assets_allowed and request.user.role != 'CURATOR' %} disabled{% endif %}>Выбрать фотографию</button><button type="button" class="button secondary" data-assets-cover-remove{% if not current_assets.cover_url %} hidden{% endif %}>Убрать фотографию</button></div>
+  <p class="helptext">Фотография 1200 × 675 пикселей. JPEG, PNG или WebP до 5 МиБ. Сохранится вместе с решением.</p>
+  <p class="assets-status helptext" data-assets-status role="status"></p><div class="notice" data-assets-error role="alert" hidden></div>
+</section>
+<script src="{% static 'research-assets.js' %}" defer></script>

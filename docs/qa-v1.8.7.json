@@ -1,0 +1,70 @@
+{
+  "version": "1.8.7",
+  "date": "2026-12-02",
+  "server_tests": 351,
+  "server_seconds": 66.417,
+  "browser_suites": [
+    {
+      "script": "browser_editor_v186.py",
+      "passed": true,
+      "seconds": 28.96
+    },
+    {
+      "script": "browser_document_flow_v186.py",
+      "passed": true,
+      "seconds": 25.78
+    },
+    {
+      "script": "browser_likes_v17.py",
+      "passed": true,
+      "seconds": 25.99
+    },
+    {
+      "script": "browser_reader_v17.py",
+      "passed": true,
+      "seconds": 13.98
+    },
+    {
+      "script": "browser_suggestions_v17.py",
+      "passed": true,
+      "seconds": 23.17
+    },
+    {
+      "script": "browser_assets_v16.py",
+      "passed": true,
+      "seconds": 10.91
+    }
+  ],
+  "header_cases": 100,
+  "header_roles": 5,
+  "header_themes": 4,
+  "header_viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      1280,
+      900
+    ],
+    [
+      768,
+      900
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      390,
+      400
+    ]
+  ],
+  "page_openings": 432,
+  "malformed_requests": 1400,
+  "restore_tables": 26,
+  "restore_files": 55,
+  "production_assets": 12,
+  "new_confirmed_logic_defects": 0,
+  "requested_header_changes_completed": true
+}

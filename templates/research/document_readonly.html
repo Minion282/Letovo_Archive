@@ -1,0 +1,25 @@
+{% load static suggestion_tags %}
+<link rel="stylesheet" href="{% static 'document-editor.css' %}">
+{% if document_html %}
+<section class="document-readonly-widget" data-document-readonly>
+  <div class="document-layout document-readonly-layout{% if not document_annotations %} document-layout--single{% endif %}">
+    <article class="document-readonly" data-document-readonly-content aria-label="Текст исследования">{{ document_html }}</article>
+    {% if document_annotations %}<aside class="document-sidebar" aria-label="Замечания к фрагментам"><div class="document-sidebar-head"><h3>Замечания к фрагментам</h3><span class="badge" data-document-readonly-count>0</span></div><div class="document-comment-list">
+    {% for annotation in document_annotations %}{% if not annotation.resolved %}
+      <section class="document-comment-card{% if annotation.kind == 'suggestion' %} document-suggestion-card{% endif %}" data-readonly-comment-card="{{ annotation.id }}">
+        {% if annotation.kind == 'suggestion' %}
+          {% if version.decision.annotated_body %}{% proposal_quote version.decision.annotated_body annotation as quote %}{% else %}{% proposal_quote metadata.body annotation as quote %}{% endif %}
+          <p class="eyebrow">Предложение правки</p>
+          <p class="document-comment-quote document-suggestion-original">{{ quote }}</p>
+          <p class="document-comment-text">{% if not annotation.suggestion.text %}Удалить этот фрагмент{% elif annotation.suggestion.from == annotation.suggestion.to %}Добавить текст:{% else %}Заменить на:{% endif %}</p>
+          {% if annotation.suggestion.text %}<p class="document-suggestion-proposed">{{ annotation.suggestion.text|linebreaksbr }}</p>{% endif %}
+        {% else %}
+          <button class="document-comment-quote" type="button" data-readonly-comment="{{ annotation.id }}">Перейти к фрагменту</button><p class="document-comment-text">{{ annotation.text }}</p>
+        {% endif %}
+      </section>
+    {% endif %}{% endfor %}
+    </div><p class="document-empty-comments" data-readonly-empty>Нет невыполненных замечаний.</p></aside>{% endif %}
+  </div>
+</section>
+<script src="{% static 'document-editor.js' %}" defer></script>
+{% endif %}

@@ -1,0 +1,73 @@
+{
+  "version": "1.8.8",
+  "verified_at_utc": "2026-12-02T14:02:49.849521+00:00",
+  "requirements_total": 140,
+  "baseline": {
+    "version": "1.8.7",
+    "untouched_shipped_files_at_collection_end": 367,
+    "collection_completed_at": "2026-12-02T13:26:47.258070+00:00"
+  },
+  "defects_confirmed": 6,
+  "defects_fixed": 6,
+  "defects_open": 0,
+  "pending_policy_questions": 1,
+  "backend": {
+    "baseline_tests_passed": 351,
+    "new_regressions_passed": 7,
+    "host_tests_passed": 358,
+    "docker_tests_passed": 358,
+    "host_seconds": 53.517,
+    "docker_seconds": 105.579
+  },
+  "browsers": {
+    "existing_suites_passed": 6,
+    "new_contract_checks_passed": 8,
+    "header_cases_passed": 100,
+    "roles": 5,
+    "themes": 4,
+    "pages_opened": 348,
+    "responsive_page_measurements": 696,
+    "route_queue_exhausted": true,
+    "javascript_errors": 0,
+    "page_issues": 0,
+    "malformed_requests": 1400,
+    "malformed_500_responses": 0
+  },
+  "storage": {
+    "tables_restored": 26,
+    "file_references_checked": 71,
+    "physical_files_copied": 64,
+    "all_file_hashes_match": true
+  },
+  "security": {
+    "production_django_check_warnings": 0,
+    "python_known_vulnerabilities": 0,
+    "python_packages_checked": 16,
+    "npm_production_known_vulnerabilities": 0,
+    "node_dependencies_unchanged": true,
+    "roles_csrf_stale_versions_concurrency_uploads_and_xss_tested": true
+  },
+  "docker": {
+    "build_passed": true,
+    "fresh_setup_and_public_download_passed": true,
+    "independent_compose_projects_tested": true,
+    "recreation_persistence_tested": true,
+    "official_backup_and_restore_tools_tested": true,
+    "matched_application_source_files": 232,
+    "process_user": "10001:10001",
+    "vfs_flattened_runtime_config_preserved": true,
+    "initial_disk_exhaustion_recovered": true
+  },
+  "limitations": [
+    "Windows/PowerShell и macOS не запускались: проверка выполнена в Linux.",
+    "Chromium с эмуляцией размеров экрана; физические телефоны, Safari и Firefox не проверялись.",
+    "HTTPS-настройки Django проверены; промышленный домен, сертификат и сеть пользователя не разворачивались.",
+    "Q1: судьба существующего читателя после отказа в роли модератора требует уточнения; действующая политика сохранена."
+  ],
+  "requirement_statuses": {
+    "PASS": 129,
+    "PARTIAL": 1,
+    "NEEDS_CLARIFICATION": 1,
+    "FIXED": 9
+  }
+}

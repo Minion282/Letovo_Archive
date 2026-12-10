@@ -1,0 +1,26 @@
+{
+  "roles": {
+    "guest": {
+      "pages": 35,
+      "remaining_queue": 0
+    },
+    "reader": {
+      "pages": 33,
+      "remaining_queue": 0
+    },
+    "student": {
+      "pages": 47,
+      "remaining_queue": 0
+    },
+    "moderator": {
+      "pages": 52,
+      "remaining_queue": 0
+    },
+    "curator": {
+      "pages": 181,
+      "remaining_queue": 0
+    }
+  },
+  "issues": [],
+  "javascript_errors": []
+}

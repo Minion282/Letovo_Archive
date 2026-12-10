@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="research-notifications">
+<div class="page-heading">
+  <a class="back-link" href="{% url 'research:index' %}">Личный кабинет</a>
+  <p class="eyebrow">События ваших работ</p>
+  <h1>Уведомления</h1>
+</div>
+<div class="notification-list">
+  {% for notification in page_obj %}
+  <article class="card notification{% if not notification.read_at %} unread{% endif %}">
+    <p class="card-meta">{% if not notification.read_at %}<span class="badge">Новое</span>{% endif %}<time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:'d.m.Y H:i' }}</time></p>
+    <h2>{{ notification.message }}</h2>
+    <p class="notification-work-title" title="{{ notification.work.title }}">{{ notification.work.title }}</p>
+    <form method="post" action="{% url 'research:notification_read' notification.pk %}">{% csrf_token %}<button class="button button-secondary" type="submit">Открыть работу</button></form>
+  </article>
+  {% empty %}
+  <div class="empty-state card"><h2>Пока нет уведомлений</h2><p>Здесь появятся решения модератора и изменения публикаций.</p></div>
+  {% endfor %}
+</div>
+{% include 'research/pagination.html' %}
+</div>
+{% endblock %}

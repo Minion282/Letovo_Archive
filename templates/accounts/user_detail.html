@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ target_user.full_name }}{% endblock %}
+{% block content %}
+<div class="account-page account-user-detail">
+  <nav class="breadcrumb" aria-label="Путь"><a href="{% url 'accounts:users' %}">Все пользователи организации</a></nav>
+  <header class="account-page-heading"><div><p class="eyebrow">Участник архива</p><h1>{{ target_user.full_name }}</h1><p class="account-person-meta"><span>{{ target_user.email }}</span><span>{{ target_user.get_role_display }}</span>{% if target_user.school_class and target_user.role == 'STUDENT' %}<span>{{ target_user.school_class }}</span>{% endif %}</p></div><span class="badge">{% if target_user.is_active %}Учётная запись активна{% else %}Учётная запись неактивна{% endif %}</span></header>
+  <div class="account-detail-stack">
+  {% for membership in memberships %}
+    <section class="card account-division-card">
+      <header class="account-card-heading"><div><p class="eyebrow">Раздел архива</p><h2>{{ membership.division.name }}</h2></div>{% if membership.division.is_deleted %}<span class="badge">Раздел удалён. История сохранена.</span>{% elif not membership.division.is_active %}<span class="badge">Раздел архивирован</span>{% endif %}</header>
+      {% if target_user.role == 'STUDENT' %}
+        <div class="account-division-grid">
+          <div class="account-action-panel"><h3>Назначение модератора</h3><p>Текущий модератор: <strong>{{ membership.assigned_moderator.full_name|default:'Не назначен' }}</strong></p>{% if membership.division.is_active and not membership.division.is_deleted %}<p class="muted">Назначение действует только в этом разделе.</p><form method="post" action="{% url 'accounts:assignment' target_user.pk %}" class="form">{% csrf_token %}{% include 'includes/form_fields.html' with form=membership.assignment_form %}<button type="submit" class="button">Сохранить назначение в разделе</button></form>{% endif %}</div>
+          <div class="account-plan-panel"><h3>План публикации</h3><dl class="account-definition-list"><div><dt>Планируемая категория</dt><dd>{{ membership.planned_section.name|default:'Не указана' }}</dd></div>{% if membership.division.uses_topics %}<div><dt>Планируемая тема</dt><dd>{{ membership.planned_topic.name|default:'Не указана' }}</dd></div>{% endif %}</dl></div>
+        </div>
+        <details class="account-history"><summary>История назначений в разделе</summary><div class="account-history-list">{% for event in membership.assignment_history %}<article><strong>{{ event.moderator.full_name }}</strong><p class="muted">{{ event.created_at|date:'d.m.Y H:i' }} · Назначил: {{ event.actor.full_name }}{% if event.previous_moderator %}<br>Ранее: {{ event.previous_moderator.full_name }}{% endif %}</p></article>{% empty %}<p class="muted">Назначений пока нет.</p>{% endfor %}</div></details>
+      {% elif target_user.role == 'MODERATOR' %}
+        <div class="account-division-grid">
+          <div class="account-action-panel"><h3>Заявка модератора в разделе</h3><p><span class="badge">{{ membership.get_moderator_status_display }}</span></p>
+          {% if membership.moderator_status == 'PENDING' and membership.division.is_active and not membership.division.is_deleted %}
+            <p class="muted">Одобрение откроет проверку работ только в этом разделе.</p>
+            <div class="account-review-warning"><strong>Если отклонить заявку</strong><p>Новый аккаунт без одобрений и сохранённых работ будет удалён. Если модератор уже одобрен в другом разделе, его аккаунт и работы сохранятся.</p></div>
+            <form method="post" action="{% url 'accounts:application' target_user.pk %}" class="form">{% csrf_token %}{% include 'includes/form_fields.html' with form=membership.application_form %}<button type="submit" class="button">Сохранить решение в разделе</button></form>
+          {% else %}<p>{{ membership.application_comment|default:'Без пояснения.'|linebreaksbr }}</p>{% if membership.application_decided_at %}<p class="muted">{{ membership.application_decided_by.full_name }} · {{ membership.application_decided_at|date:'d.m.Y H:i' }}</p>{% endif %}{% endif %}</div>
+          <div class="account-plan-panel"><h3>Назначенные ученики в разделе</h3><ul class="account-pupil-list">{% for pupil in membership.assigned_students %}<li><a href="{% url 'accounts:user_detail' pupil.user_id %}">{{ pupil.user.full_name }}</a>{% if pupil.user.school_class %}<span class="muted">{{ pupil.user.school_class }}</span>{% endif %}</li>{% empty %}<li class="muted">Ученики пока не назначены.</li>{% endfor %}</ul></div>
+        </div>
+      {% endif %}
+    </section>
+  {% empty %}
+    {% if target_user.role == 'READER' %}<section class="card account-info-card"><h2>Читатель</h2><p class="muted">Просматривает опубликованные работы и ставит лайки. Участие в разделах и назначение модератора не требуются.</p></section>{% elif target_user.role != 'CURATOR' %}<section class="card account-info-card"><h2>Нет разделов</h2><p class="muted">Пользователь ещё не присоединился к разделу. Он может ввести код в своём профиле.</p></section>{% endif %}
+  {% endfor %}
+  </div>
+  {% if target_user.role != 'CURATOR' %}<section class="card account-management{% if target_user.is_active %} account-danger-zone{% endif %}"><div><h2>Управление доступом к организации</h2><p class="muted">{% if target_user.is_active %}Деактивация закроет вход во всех разделах. Публичные работы сохранятся. Перед отключением модератора переназначьте его учеников.{% else %}Активация вернёт пользователю вход и доступ в рамках его разделов.{% endif %}</p></div><a class="button secondary{% if target_user.is_active %} account-danger-link{% endif %}" href="{% url 'accounts:active_confirmation' target_user.pk %}">{% if target_user.is_active %}Перейти к деактивации{% else %}Активировать учётную запись{% endif %}</a></section>{% else %}<section class="card account-management"><div><h2>Единственный куратор организации</h2><p class="muted">Куратору доступны все действующие разделы. Его учётная запись защищена от удаления, замены роли и деактивации.</p></div>{% if user.pk == target_user.pk %}<a class="button secondary" href="{% url 'accounts:profile' %}">Открыть мой профиль</a>{% endif %}</section>{% endif %}
+</div>
+{% endblock %}

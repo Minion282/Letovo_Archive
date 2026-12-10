@@ -1,0 +1,4 @@
+{% load research_assets static %}
+<link rel="stylesheet" href="{% static 'research-assets.css' %}">
+{% work_assets work metadata as additional_materials %}
+{% if additional_materials %}<section class="detail-section" aria-label="Дополнительные материалы"><h3>Дополнительные материалы</h3><ul class="assets-list">{% for asset in additional_materials %}<li><a class="button secondary" href="{{ asset.url }}">Скачать {{ asset.name }}</a>{% if document_mode == 'review' %}<span class="helptext">Замечание к этому файлу — в разделе «Данные работы».</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}

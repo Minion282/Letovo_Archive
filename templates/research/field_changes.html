@@ -1,0 +1,5 @@
+<section class="card detail-section review-field-changes" aria-label="Изменения полей при проверке">
+  <div class="review-changes-heading"><div><h2>{% if history %}Изменения в этой проверке{% else %}Изменения при проверке{% endif %}</h2><p>{{ report.actor.full_name }} · версия {{ report.source_number }} → {{ report.version_number }}</p></div><time datetime="{{ report.created_at|date:'c' }}">{{ report.created_at|date:'d.m.Y H:i' }}</time></div>
+  <p class="helptext">Показано, какие значения проверяющий изменил в вашей отправленной работе. Исходные данные сохранены в предыдущей версии.</p>
+  <div class="review-change-list">{% for change in report.rows %}<article class="review-change-item"><h3>{{ change.label }}</h3><div class="review-change-values"><div class="review-change-before"><span>Было</span><p>{{ change.before|linebreaksbr }}</p></div><div class="review-change-after"><span>Стало</span><p>{{ change.after|linebreaksbr }}</p></div></div></article>{% endfor %}</div>
+</section>
