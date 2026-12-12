@@ -1,0 +1,25 @@
+<img class="assets-cover-preview" data-assets-cover-preview{% if current_assets.cover_url %} src="{{ current_assets.cover_url }}"{% else %} hidden{% endif %} alt="Предпросмотр фотографии карточки">
+<input type="file" accept=".jpg,.jpeg,.png,.webp" data-assets-cover-file hidden>
+<div class="actions">
+  <button type="button" class="button secondary" data-assets-cover-add{% if not assets_allowed and request.user.role != 'CURATOR' %} disabled{% endif %}>Выбрать фотографию</button>
+  <button type="button" class="button secondary" data-assets-cover-remove{% if not current_assets.cover_url %} hidden{% endif %}>Убрать фотографию</button>
+</div>
+<p class="helptext">JPEG, PNG или WebP до 20 МиБ. Исходное фото должно быть не меньше 1200 × 675 пикселей.</p>
+<p class="assets-status helptext" data-cover-status role="status"></p>
+<p class="notice" data-cover-error role="alert" hidden></p>
+
+<dialog class="cover-crop-dialog" data-cover-crop-dialog aria-label="Обрезка фотографии">
+  <h2>Обрезка фотографии</h2>
+  <p class="helptext">Перетащите фото внутри рамки. Масштаб можно менять ползунком или жестом двумя пальцами.</p>
+  <canvas class="cover-crop-frame" data-cover-crop-frame width="1200" height="675" tabindex="0" autofocus aria-label="Область обрезки. Используйте стрелки для перемещения фотографии"></canvas>
+  <label class="cover-crop-zoom">
+    <span>Масштаб</span>
+    <input type="range" min="100" max="100" value="100" data-cover-crop-zoom>
+  </label>
+  <p class="helptext">Масштаб ограничен, чтобы сохранить разрешение 1200 × 675.</p>
+  <p class="notice" data-cover-crop-error role="alert" hidden></p>
+  <div class="actions cover-crop-actions">
+    <button class="button secondary" type="button" data-cover-crop-cancel>Отмена</button>
+    <button class="button" type="button" data-cover-crop-apply>Применить обрезку</button>
+  </div>
+</dialog>

@@ -29,7 +29,7 @@
       {% if navigation_divisions %}<div class="division-nav-window">
         <button class="division-nav-control" type="button" data-division-direction="-1" aria-label="Предыдущие разделы" aria-controls="desktop-divisions" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
         <div class="division-scroll desktop-division-scroll" id="desktop-divisions" aria-label="Разделы архива">
-          {% for division in navigation_divisions %}<a class="header-division-link" title="{{ division.name }}" href="{% url 'archive:division_detail' division.pk %}"{% if current_division.pk == division.pk %} aria-current="page"{% endif %}><span class="header-division-name">{{ division.name }}</span></a>{% endfor %}
+          {% for division in navigation_divisions %}<a class="header-division-link" title="{{ division.name }}" href="{% url 'archive:division_detail' division.pk %}"{% if current_division.pk == division.pk %} aria-current="page"{% endif %}><span class="header-division-name">{% include 'includes/division_title.html' %}</span></a>{% endfor %}
         </div>
         <button class="division-nav-control" type="button" data-division-direction="1" aria-label="Следующие разделы" aria-controls="desktop-divisions" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
       </div>{% endif %}
@@ -44,7 +44,7 @@
       <summary>Меню</summary>
       <nav aria-label="Мобильная навигация">
         {% if navigation_divisions %}<div class="division-scroll mobile-division-scroll" aria-label="Разделы архива">
-          {% for division in navigation_divisions %}<a class="header-division-link" title="{{ division.name }}" href="{% url 'archive:division_detail' division.pk %}"{% if current_division.pk == division.pk %} aria-current="page"{% endif %}><span class="header-division-name">{{ division.name }}</span></a>{% endfor %}
+          {% for division in navigation_divisions %}<a class="header-division-link" title="{{ division.name }}" href="{% url 'archive:division_detail' division.pk %}"{% if current_division.pk == division.pk %} aria-current="page"{% endif %}><span class="header-division-name">{% include 'includes/division_title.html' %}</span></a>{% endfor %}
         </div>{% endif %}
         <div class="mobile-account-actions">
         {% if user.is_authenticated %}

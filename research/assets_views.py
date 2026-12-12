@@ -98,7 +98,7 @@ def upload_cover(request, pk):
                 raise ValidationError('Для работы уже загружено максимальное количество изображений.')
             result = clean_image(form.cleaned_data['image'])
             if (result['width'], result['height']) != (1200, 675):
-                raise ValidationError('Фотография карточки должна быть 1200 × 675 пикселей. Обрежьте или измените размер изображения и загрузите его снова.')
+                raise ValidationError('Фотография карточки должна быть 1200 × 675 пикселей. Выберите фото и обрежьте его в редакторе карточки.')
             image = WorkImage(work=work, uploaded_by=actor, original_name=result['original_name'][:180], mime_type=result['mime_type'], width=result['width'],height=result['height'])
             image.image.save(result['content'].name,result['content'],save=False)
             saved_name, storage = image.image.name,image.image.storage

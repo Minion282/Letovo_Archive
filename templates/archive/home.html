@@ -1,7 +1,53 @@
-{% extends 'base.html' %}{% load static %}{% block title %}{{ config.name }}{% endblock %}{% block content %}
+{% extends 'base.html' %}{% load static %}{% block title %}{{ config.name }}{% endblock %}
+{% block extra_head %}
+<style>
+  .archive-hero > .eyebrow {
+    text-align: right;
+  }
+
+  .archive-hero-title {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+    margin-bottom: var(--space-5);
+  }
+
+  .archive-hero-title > .organization-logo {
+    width: 80px;
+    height: 80px;
+  }
+
+  .archive-hero-title > h1 {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .forum-section-card {
+    container-type: inline-size;
+  }
+
+  .archive-public .section-card.forum-section-card h3 {
+    font-size: min(22px, 8cqi);
+    white-space: nowrap;
+  }
+</style>
+{% endblock %}
+{% block content %}
 <div class="archive-public">
-<section class="hero archive-hero"><p class="eyebrow">Открытый архив</p>{% if config.logo %}<img class="organization-logo" src="{% url 'archive:logo' %}" alt="Логотип {{ config.name }}" width="120" height="120">{% endif %}<h1>{{ config.name }}</h1><div class="prose lead">{{ config.description|linebreaks }}</div><div class="actions"><a class="button" href="{% url 'archive:catalog' %}">Все исследования</a></div><p class="muted">Публикаций: {{ publication_count }} · Открытый доступ</p></section>
-<section><div class="section-heading"><h2>Разделы архива</h2></div><div class="grid feature-grid">{% for division in divisions %}<a class="card section-card" href="{% url 'archive:division_detail' division.pk %}"><h3>{{ division.name }}</h3><p>{{ division.description|truncatechars:260 }}</p>{% if not division.is_active %}<span class="badge">Архивный раздел</span>{% endif %}<span class="archive-choice-action">Открыть раздел</span></a>{% empty %}<div class="card empty"><h3>Разделы скоро появятся</h3><p>Куратор готовит структуру архива.</p>{% if user.role == 'CURATOR' %}<a href="{% url 'archive:division_create' %}">Добавить первый раздел</a>{% endif %}</div>{% endfor %}</div></section>
+<section class="hero archive-hero">
+  <p class="eyebrow">Открытый архив</p>
+  <div class="archive-hero-title">
+    {% if config.logo %}
+      <img class="organization-logo" src="{% url 'archive:logo' %}" alt="Логотип {{ config.name }}" width="80" height="80">
+    {% endif %}
+    <h1>{{ config.name }}</h1>
+  </div>
+  <div class="prose lead">{{ config.description|linebreaks }}</div>
+  <div class="actions"><a class="button" href="{% url 'archive:catalog' %}">Все исследования</a></div>
+  <p class="muted">Публикаций: {{ publication_count }} · Открытый доступ</p>
+</section>
+<section><div class="section-heading"><h2>Разделы архива</h2></div><div class="grid feature-grid">{% for division in divisions %}<a class="card section-card{% if division.name == 'Форум «Одним словом»' or division.name == 'Форум "Одним словом"' %} forum-section-card{% endif %}" href="{% url 'archive:division_detail' division.pk %}"><h3>{{ division.name }}</h3><p>{{ division.description|truncatechars:260 }}</p>{% if not division.is_active %}<span class="badge">Архивный раздел</span>{% endif %}<span class="archive-choice-action">Открыть раздел</span></a>{% empty %}<div class="card empty"><h3>Разделы скоро появятся</h3><p>Куратор готовит структуру архива.</p>{% if user.role == 'CURATOR' %}<a href="{% url 'archive:division_create' %}">Добавить первый раздел</a>{% endif %}</div>{% endfor %}</div></section>
 <section><div class="section-heading"><h2>Публикации архива</h2><a href="{% url 'archive:catalog' %}">Открыть каталог</a></div><form class="publication-sort" method="get">{% include 'research/like_sort.html' with sort_id='home-sort' %}<button class="button secondary small" type="submit">Применить</button></form>{% include 'archive/work_cards.html' with works=recent_works %}</section>
 </div>
 {% endblock %}

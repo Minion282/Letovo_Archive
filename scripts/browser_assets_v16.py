@@ -1,5 +1,5 @@
 """Local-fictional browser proof for supplementary uploads and three-role covers."""
-import hashlib,json,os,re,shutil
+import io,json,os,re,shutil
 from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -24,9 +24,10 @@ def run():
  work=save_draft(student_user,None,{'division':membership.division,'title':title,'abstract':'Проверка нескольких приложений и фотографии карточки.','kind':'RESEARCH','research_year':2005,'section':section,'keywords':'материалы, фотография','body':{'type':'doc','content':[{'type':'paragraph','content':[{'type':'text','text':'Исследовательский текст с дополнительными файлами и независимой фотографией карточки.'}]}]},'annotations':[]})
  path=f'/research/{work.pk}/';original_policy=ArchiveSettings.objects.get(pk=1).allow_card_images
  assert original_policy,'QA requires photos enabled before starting; restore the shared fixture policy first.'
- images=[]
- for index,color in enumerate(((185,210,225),(210,185,225),(225,210,185))):
-  image=OUT/f'cover-{index}.png';Image.new('RGB',(480,240),color).save(image);images.append(image)
+ landscape=OUT/'landscape.png';picture=Image.new('RGB',(2000,1200),(185,210,225));picture.paste((88,118,148),(0,600,2000,1200));picture.save(landscape)
+ minimum=OUT/'minimum.webp';Image.new('RGB',(1200,675),(210,185,225)).save(minimum)
+ rotated=OUT/'rotated.jpg';portrait=Image.new('RGB',(800,1600),(225,210,185));exif=portrait.getexif();exif[274]=6;portrait.save(rotated,exif=exif)
+ small=OUT/'small.png';Image.new('RGB',(1199,675)).save(small)
  report={'base':BASE,'work_id':str(work.pk),'passed':[],'javascript_errors':[],'proof':{}}
  def save():(OUT/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
  def record(message,**proof):report['passed'].append(message);report['proof'].update(proof);save();print('PASS',message,flush=True)
@@ -44,28 +45,69 @@ def run():
      if field.count():
       field.select_option(str(membership.division_id));page.get_by_role('button',name='Открыть раздел',exact=True).click()
    def check_errors(page):assert page.locator('.errorlist').count()==0,page.locator('.errorlist').all_text_contents()
-   def cover(page,file):
-    page.locator('[data-assets-cover-file]').set_input_files(str(file));expect(page.locator('[data-assets-cover-preview]')).to_be_visible()
-    page.wait_for_function('()=>!document.querySelector("[data-assets-cover-add]")?.disabled')
+   def cover(page,file,interact=False):
     field=page.locator('#id_cover_image') if page.locator('#id_cover_image').count() else page.locator('#id_review_cover_image')
-    value=field.input_value();assert value;return value,page.locator('[data-assets-cover-preview]').get_attribute('src')
+    previous=field.input_value()
+    page.locator('[data-assets-cover-file]').set_input_files(str(file))
+    editor=page.get_by_role('dialog',name='Обрезка фотографии');expect(editor).to_be_visible()
+    expect(field).to_have_value(previous)
+    canvas=editor.locator('canvas');zoom=editor.get_by_role('slider')
+    assert canvas.evaluate('(canvas)=>[canvas.width,canvas.height]')==[1200,675]
+    if file==minimum:expect(zoom).to_be_disabled()
+    if interact:
+     rect=editor.bounding_box();assert rect['x']>=0 and rect['x']+rect['width']<=page.viewport_size['width']
+     pixel=lambda:canvas.evaluate('(canvas)=>Array.from(canvas.getContext("2d").getImageData(600,350,1,1).data)')
+     initial=pixel();box=canvas.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+     page.mouse.move(x,y);page.mouse.down();page.mouse.move(x,y+box['height']/3,steps=4);page.mouse.up()
+     assert pixel()!=initial
+     zoom.press('End');assert int(zoom.input_value())==int(zoom.get_attribute('max'))>100
+     zoom.press('Home');assert zoom.input_value()=='100'
+     session=page.context.new_cdp_session(page)
+     try:
+      session.send('Emulation.setTouchEmulationEnabled',{'enabled':True,'maxTouchPoints':2})
+      touch=lambda x,y,identity:{'x':x,'y':y,'id':identity}
+      session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[touch(x-20,y,1),touch(x+20,y,2)]})
+      session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[touch(x-38,y,1),touch(x+38,y,2)]})
+      session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+      assert int(zoom.input_value())>100
+     finally:
+      session.send('Emulation.setTouchEmulationEnabled',{'enabled':False});session.detach()
+    selected_pixel=canvas.evaluate('(canvas)=>Array.from(canvas.getContext("2d").getImageData(600,350,1,1).data).slice(0,3)')
+    editor.get_by_role('button',name='Применить обрезку').click()
+    expect(page.locator('[data-assets-cover-preview]')).to_be_visible()
+    page.wait_for_function('()=>!document.querySelector("[data-assets-cover-add]")?.disabled')
+    value=field.input_value();assert value and value!=previous
+    preview=page.locator('[data-assets-cover-preview]').get_attribute('src')
+    response=page.request.get(BASE+preview);assert response.status==200
+    with Image.open(io.BytesIO(response.body())) as result:
+     assert result.size==(1200,675)
+     assert all(abs(source-saved)<6 for source,saved in zip(selected_pixel,result.convert('RGB').getpixel((600,350))))
+    return value,preview
    for role in ('student','moderator','curator'):login(pages[role],role)
+   go(student,'/research/new/');original_url=student.url
+   student.locator('[data-assets-cover-file]').set_input_files(str(small));expect(student.locator('[data-cover-error]')).to_contain_text('1200 × 675')
+   student.locator('[data-assets-cover-file]').set_input_files(str(landscape));dialog=student.get_by_role('dialog',name='Обрезка фотографии');expect(dialog).to_be_visible()
+   student.keyboard.press('Escape');expect(dialog).not_to_be_visible();expect(student.locator('[data-assets-cover-add]')).to_be_enabled();expect(student.locator('#id_cover_image')).to_have_value('');assert student.url==original_url
+   student.set_viewport_size({'width':320,'height':650});cover(student,landscape,interact=True)
+   assert student.url!=original_url
+   student.set_viewport_size({'width':1440,'height':1100})
+   record('A small original is rejected and cancelling retains the new-work form; a mobile-sized crop prepares the draft only on confirmation')
    go(student,path+'edit/');page_root=student.locator('[data-research-assets]');expect(page_root).to_be_visible()
    student.locator('[data-assets-files]').set_input_files([str(ROOT/'demo/fictional-research.pdf'),str(ROOT/'demo/fictional-research.docx')]);expect(student.locator('[data-assets-list] [data-asset-id]')).to_have_count(2);expect(student.locator('[data-assets-add]')).to_have_text('Добавить ещё')
-   student_cover,student_url=cover(student,images[0]);ids=json.loads(student.locator('#id_attachments').input_value());urls=student.locator('[data-assets-list] a').evaluate_all('(items)=>items.map(x=>x.getAttribute("href"))')
+   student_cover,student_url=cover(student,landscape,interact=True);ids=json.loads(student.locator('#id_attachments').input_value());urls=student.locator('[data-assets-list] a').evaluate_all('(items)=>items.map(x=>x.getAttribute("href"))')
    student.get_by_role('button',name='Сохранить черновик',exact=True).click();student.wait_for_url(re.compile(r'/research/[^/]+/$'));check_errors(student)
    assert guest.request.get(BASE+student_url).status==404
    for url in urls:assert guest.request.get(BASE+url).status==404
    assert moderator.request.get(BASE+student_url).status==404
    record('Student uploads two supplemental files and a cover through actual controls; Add more appears and orphan/private URLs stay private',attachments=ids,student_cover=student_cover)
    go(student,path+'submit/');student.locator('#id_confirm').check();student.get_by_role('button',name='Подтвердить отправку',exact=True).click();check_errors(student)
-   go(moderator,path+'decision/');moderator_cover,moderator_url=cover(moderator,images[1]);assert moderator_cover!=student_cover
-   moderator.locator('#id_action').select_option('APPROVED');moderator.locator('#id_confirm').check();moderator.get_by_role('button',name='Сохранить подтверждённое решение',exact=True).click();check_errors(moderator)
+   go(moderator,path+'decision/');moderator_cover,moderator_url=cover(moderator,minimum);assert moderator_cover!=student_cover
+   moderator.locator('#id_action').select_option('APPROVED');moderator.locator('#id_confirm').check();moderator.get_by_role('button',name='Подтвердить решение',exact=True).click();check_errors(moderator)
    for url in urls:
     response=guest.request.get(BASE+url);assert response.status==200;assert 'attachment' in response.headers.get('content-disposition','');assert response.headers.get('x-content-type-options')=='nosniff'
    assert guest.request.get(BASE+moderator_url).status==200;assert guest.request.get(BASE+student_url).status==404
    record('Assigned moderator replaces the photo atomically with approval; only selected published cover and supplements become public',moderator_cover=moderator_cover)
-   go(curator,path+'edit/');curator_cover,curator_url=cover(curator,images[2]);curator.get_by_role('button',name='Сохранить новую редакцию',exact=True).click();curator.wait_for_url(re.compile(r'/research/[^/]+/$'));check_errors(curator)
+   go(curator,path+'edit/');curator_cover,curator_url=cover(curator,rotated);curator.get_by_role('button',name='Сохранить новую редакцию',exact=True).click();curator.wait_for_url(re.compile(r'/research/[^/]+/$'));check_errors(curator)
    assert guest.request.get(BASE+curator_url).status==200;assert guest.request.get(BASE+moderator_url).status==404
    go(guest,'/catalog/?q='+title);card=guest.locator('.work-card').filter(has=guest.locator('a[href="/research/public/'+str(work.pk)+'/"]')).first;expect(card.locator('img.card-cover')).to_have_count(1)
    geometry=card.evaluate('(card)=>({image:card.querySelector(".card-cover").getBoundingClientRect().bottom,title:card.querySelector("h3").getBoundingClientRect().top})');assert geometry['image']<=geometry['title']

@@ -1,8 +1,134 @@
-{% extends 'base.html' %}{% load static %}{% block title %}{{ division.name }}{% endblock %}{% block content %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ division.name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .archive-forum-heading {
+    font-size: min(clamp(28px, 3.2vw, 40px), 7vw);
+    white-space: nowrap;
+  }
+
+  .archive-category-disclosure:not(:has(article)) {
+    display: none;
+  }
+
+  .archive-category-disclosure > summary {
+    list-style: none;
+  }
+
+  .archive-category-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .archive-category-disclosure > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .archive-category-disclosure[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .archive-category-disclosure[open] .show-topics,
+  .archive-category-disclosure:not([open]) .hide-topics {
+    display: none;
+  }
+
+  @media (min-width: 761px) {
+    .archive-category {
+      position: relative;
+      --topic-toggle-width: 11rem;
+    }
+
+    .archive-category:has(.archive-category-disclosure article) > :is(h3, .prose) {
+      margin-inline-end: calc(var(--topic-toggle-width) + var(--space-5));
+    }
+
+    .archive-category-disclosure > summary {
+      position: absolute;
+      inset-block-start: 28px;
+      inset-inline-end: 28px;
+      width: var(--topic-toggle-width);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .archive-category-disclosure {
+      margin-top: var(--space-4);
+    }
+
+    .archive-category-disclosure > summary {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
 <div class="archive-public">
-<p class="eyebrow">{{ archive_settings.name }} · Раздел архива</p><h1>{{ division.name }}</h1><div class="prose lead">{{ division.description|linebreaks }}</div>{% if not division.is_active %}<p class="notice">Этот раздел архивирован. Новые работы не принимаются, ранее опубликованные материалы доступны.</p>{% endif %}<div class="actions"><a class="button" href="{% url 'archive:catalog' %}?division={{ division.pk }}">Исследования раздела</a></div>
-<section class="page-section"><h2>Категории{% if division.uses_topics %} и темы{% endif %}</h2><div class="classification-list">{% for category in categories %}<section class="card archive-category"><h3><a href="{% url 'archive:catalog' %}?division={{ division.pk }}&amp;section={{ category.pk }}">{{ category.name }}</a></h3><div class="prose">{{ category.description|linebreaks }}</div>{% if not category.is_active %}<p class="badge">Архивная категория</p>{% endif %}{% if division.uses_topics %}<div class="archive-category-topics">{% for topic in category.topics.all %}{% if not topic.is_deleted %}<article><h4><a href="{% url 'archive:catalog' %}?division={{ division.pk }}&amp;section={{ category.pk }}&amp;topic={{ topic.pk }}">{{ topic.name }}</a></h4><p>{{ topic.description }}</p></article>{% endif %}{% endfor %}</div>{% endif %}</section>{% empty %}<p class="empty">Куратор скоро добавит категории и темы.</p>{% endfor %}</div></section>
-<section><div class="section-heading"><h2>Публикации раздела</h2><span class="muted">Всего: {{ publication_count }}</span></div><form class="publication-sort" method="get">{% include 'research/like_sort.html' with sort_id='division-sort' %}<button class="button secondary small" type="submit">Применить</button></form>{% include 'archive/work_cards.html' with works=recent_works %}</section>
+  <p class="eyebrow">{{ archive_settings.name }} · Раздел архива</p>
+  <h1{% if division.name == 'Форум «Одним словом»' or division.name == 'Форум "Одним словом"' %} class="archive-forum-heading"{% endif %}>{{ division.name }}</h1>
+  <div class="prose lead">{{ division.description|linebreaks }}</div>
+  {% if not division.is_active %}
+    <p class="notice">Этот раздел архивирован. Новые работы не принимаются, ранее опубликованные материалы доступны.</p>
+  {% endif %}
+  <div class="actions">
+    <a class="button" href="{% url 'archive:catalog' %}?division={{ division.pk }}">Исследования раздела</a>
+  </div>
+
+  <section class="page-section">
+    <h2>Категории{% if division.uses_topics %} и темы{% endif %}</h2>
+    <div class="classification-list">
+      {% for category in categories %}
+        <section class="card archive-category">
+          <h3><a href="{% url 'archive:catalog' %}?division={{ division.pk }}&amp;section={{ category.pk }}">{{ category.name }}</a></h3>
+          <div class="prose">{{ category.description|linebreaks }}</div>
+          {% if not category.is_active %}
+            <p class="badge">Архивная категория</p>
+          {% endif %}
+          {% if division.uses_topics and category.topics.all %}
+            <details class="archive-category-disclosure">
+              <summary class="button secondary">
+                <span class="show-topics">Показать темы</span>
+                <span class="hide-topics">Свернуть темы</span>
+              </summary>
+              <div class="archive-category-topics">
+                {% for topic in category.topics.all %}
+                  {% if not topic.is_deleted %}
+                    <article>
+                      <h4><a href="{% url 'archive:catalog' %}?division={{ division.pk }}&amp;section={{ category.pk }}&amp;topic={{ topic.pk }}">{{ topic.name }}</a></h4>
+                      <p>{{ topic.description }}</p>
+                    </article>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </details>
+          {% endif %}
+        </section>
+      {% empty %}
+        <p class="empty">Куратор скоро добавит категории и темы.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <div class="section-heading">
+      <h2>Публикации раздела</h2>
+      <span class="muted">Всего: {{ publication_count }}</span>
+    </div>
+    <form class="publication-sort" method="get">
+      {% include 'research/like_sort.html' with sort_id='division-sort' %}
+      <button class="button secondary small" type="submit">Применить</button>
+    </form>
+    {% include 'archive/work_cards.html' with works=recent_works %}
+  </section>
 </div>
 {% endblock %}
+
 {% block scripts %}<script src="{% static 'work-likes.js' %}" defer></script>{% endblock %}

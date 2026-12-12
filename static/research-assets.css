@@ -8,5 +8,42 @@
 .assets-cover-preview { width: 320px; max-width: 100%; height: auto; display: block; margin: 16px 0; border-radius: 10px; }
 .assets-editor [hidden] { display: none !important; }
 .assets-status:empty { display: none; }
-.assets-editor [data-assets-error] { margin-top: 14px; }
+.assets-editor [data-assets-error], .assets-editor [data-cover-error] { margin-top: 14px; }
 .card-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 16px; border-radius: 10px; }
+
+.cover-crop-dialog {
+  width: min(660px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+}
+.cover-crop-dialog::backdrop { background: rgb(10 27 48 / 68%); }
+.cover-crop-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: 16px;
+  border-radius: 8px;
+  outline: 1px solid var(--line);
+  background: var(--surface-soft);
+  cursor: grab;
+  touch-action: none;
+}
+.cover-crop-frame:active { cursor: grabbing; }
+.cover-crop-frame:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cover-crop-zoom { display: flex; align-items: center; gap: 12px; }
+.assets-editor .cover-crop-dialog .cover-crop-zoom input[type=range] {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+}
+.cover-crop-actions { justify-content: flex-end; }
