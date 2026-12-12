@@ -8,9 +8,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from archive.models import ArchiveSettings
-from .access import private_works, can_edit, approved_moderator, can_moderate, can_delete
+from .access import private_works, can_edit, approved_moderator, can_moderate, can_delete, can_request_withdrawal
 from .forms import SubmitForm, DecisionForm, VisibilityForm, DeleteWorkForm
-from .models import Work, WorkDraft, WorkVersion, Notification
+from .models import Work, WorkDraft, WorkVersion, Notification, WithdrawalRequest
 from .services import submit_work, decide_work, change_visibility, recall_submission, unresolved_annotations_count
 
 
@@ -25,6 +25,13 @@ def form_error(form, exc):
             form.add_error(None, error)
     else:
         form.add_error(None, 'Не удалось сохранить файл. Повторите попытку или обратитесь к оператору архива.')
+
+
+def show_publication_actions(user, work):
+    if can_request_withdrawal(user, work):
+        work.withdrawal_pending = work.withdrawal_requests.filter(status=WithdrawalRequest.Status.PENDING).exists()
+        return True
+    return bool(user.is_authenticated and user.is_active and user.role == 'CURATOR' and work.status == Work.Status.PUBLISHED)
 
 
 @login_required
@@ -49,6 +56,7 @@ def detail(request, pk):
     review_changes = attach_review_changes(versions, list(work.events.filter(action='METADATA_EDITED').select_related('actor')))
     extra_context['latest_review_changes'] = review_changes[-1] if review_changes else None
     extra_context['can_delete_work'] = can_delete(request.user, work)
+    extra_context['show_publication_actions'] = show_publication_actions(request.user, work)
     for version in versions:
         version.review_comment_rows=comment_rows(version.decision.metadata_comments,version) if hasattr(version,'decision') else []
     extra_context['metadata_comment_rows']=comment_rows(getattr(draft,'metadata_comments',[]) if show_draft and draft else [],draft)
@@ -189,7 +197,7 @@ def public_detail(request, pk):
     from archive.views import public_works
     work = get_object_or_404(public_works(request.user),pk=pk)
     from .assets import asset_context
-    context={'work':work,'metadata':work.published_version}
+    context={'work':work,'metadata':work.published_version,'show_publication_actions':show_publication_actions(request.user, work)}
     context.update(asset_context(work,work.published_version,request.user))
     response = render(request,'research/public_detail.html',context)
     response['Cache-Control'] = 'no-store, max-age=0'

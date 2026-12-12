@@ -6,6 +6,7 @@
 <div class="public-work document-page research-public-work">
 <nav class="breadcrumb" aria-label="Путь"><a href="{% url 'archive:catalog' %}">Каталог исследований</a><span aria-hidden="true">/</span><span>Карточка работы</span></nav>
 <header class="work-reading-heading"><p class="eyebrow">Опубликовано {{ work.published_at|date:'d.m.Y' }}</p><h1>{{ metadata.title }}</h1></header>
+{% if show_publication_actions %}<div class="actions">{% include 'research/publication_action.html' %}</div>{% endif %}
 {% include 'research/work_like.html' %}
 <div class="card detail-section document-metadata-card">{% include 'research/metadata.html' with hide_title=True %}{% if metadata.main_file %}<a class="button" href="{% url 'research:public_download' work.pk %}">Скачать файл работы</a>{% endif %}</div>
 </div>

@@ -44,7 +44,13 @@ def can_edit(user, work):
 
 def can_delete(user, work):
     return bool(user.is_authenticated and user.is_active and (
-        user.role == 'CURATOR' or (user.role == 'STUDENT' and work.owner_id == user.pk)))
+        user.role == 'CURATOR' or (user.role == 'STUDENT' and work.owner_id == user.pk
+                                  and work.status != Work.Status.PUBLISHED)))
+
+
+def can_request_withdrawal(user, work):
+    return bool(user.is_authenticated and user.is_active and user.role == 'STUDENT'
+                and work.owner_id == user.pk and work.status == Work.Status.PUBLISHED)
 
 
 def can_moderate(user, work):

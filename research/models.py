@@ -155,7 +155,23 @@ class WorkEvent(models.Model):
 
     @property
     def action_label(self):
-        return {'SUBMITTED':'Отправлено на проверку', 'METADATA_EDITED':'Модератор уточнил данные работы', 'CURATOR_EDITED':'Куратор сохранил новую редакцию', 'SUBMISSION_RECALLED':'Отозвано автором в черновик', 'APPROVED':'Одобрено и опубликовано', 'CHANGES_REQUESTED':'Возвращено на доработку', 'REJECTED':'Отклонено', 'DIRECT_PUBLISHED':'Прямая публикация куратора', 'WITHDRAWN':'Снято с публикации', 'RESTORED':'Публикация восстановлена', 'REVIEW_RESTORED':'Восстановлена копия текста с замечаниями'}.get(self.action, self.action)
+        return {'SUBMITTED':'Отправлено на проверку', 'METADATA_EDITED':'Модератор уточнил данные работы', 'CURATOR_EDITED':'Куратор сохранил новую редакцию', 'SUBMISSION_RECALLED':'Отозвано автором в черновик', 'APPROVED':'Одобрено и опубликовано', 'CHANGES_REQUESTED':'Возвращено на доработку', 'REJECTED':'Отклонено', 'DIRECT_PUBLISHED':'Прямая публикация куратора', 'WITHDRAWN':'Снято с публикации', 'WITHDRAWAL_DENIED':'Запрос на снятие отклонён', 'RESTORED':'Публикация восстановлена', 'REVIEW_RESTORED':'Восстановлена копия текста с замечаниями'}.get(self.action, self.action)
+
+
+class WithdrawalRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Ожидает решения'
+        APPROVED = 'APPROVED', 'Одобрен'
+        DENIED = 'DENIED', 'Отклонён'
+
+    work = models.ForeignKey(Work, on_delete=models.CASCADE, related_name='withdrawal_requests')
+    reason = models.TextField(max_length=5000, blank=True)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'pk']
+        constraints = [models.UniqueConstraint(fields=['work'], condition=Q(status='PENDING'), name='one_pending_withdrawal_per_work')]
 
 
 class Notification(models.Model):

@@ -21,9 +21,9 @@ class PopularityTests(TestCase):
         ArchiveSettings.objects.create(name='Архив', description='Описание архива', registration_code_hash='unused')
         cls.division = division_fixture()
         cls.category = Section.objects.create(division=cls.division, name='Исследования', description='Описание категории')
-        voters = [User.objects.create_user(f'like-voter{number}@example.test', None, full_name=f'Читатель {number}') for number in range(13)]
+        voters = [User.objects.create_user(f'like-voter{number}@example.test', None, full_name=f'Читатель {number}') for number in range(16)]
         cls.works = []
-        for number in range(14):
+        for number in range(17):
             work = Work.objects.create(owner=cls.student, division=cls.division)
             data = {'title': f'Общее исследование {number}', 'abstract': 'Общая аннотация', 'section': cls.category, 'research_year': 2024}
             WorkDraft.objects.create(work=work, **data)
@@ -41,18 +41,19 @@ class PopularityTests(TestCase):
         self.assertEqual(self.ids(response), [work.pk for work in self.works[:12]])
         self.assertContains(response, 'sort=likes_asc')
         self.assertContains(response, 'q=%D0%9E%D0%B1%D1%89%D0%B5%D0%B5')
-        self.assertEqual(response.context['page_obj'].paginator.count, 14)
+        self.assertEqual(response.context['page_obj'].paginator.count, len(self.works))
         response = self.client.get(url, {'sort': 'likes_desc'})
-        self.assertEqual(self.ids(response), [work.pk for work in reversed(self.works[2:])])
+        self.assertEqual(self.ids(response), [work.pk for work in reversed(self.works[-12:])])
         response = self.client.get(url, {'sort': 'likes_asc', 'page': 2})
         self.assertEqual(self.ids(response), [work.pk for work in self.works[12:]])
         default = self.client.get(url, {'sort': 'untrusted-order'})
-        self.assertEqual(self.ids(default), [work.pk for work in reversed(self.works[2:])])
+        self.assertEqual(self.ids(default), [work.pk for work in reversed(self.works[-12:])])
 
     def test_home_and_division_share_count_order_and_guest_signin_offer(self):
-        for name, args, limit in [('archive:home', [], 3), ('archive:division_detail', [self.division.pk], 6)]:
+        for name, args, limit in [('archive:home', [], 15), ('archive:division_detail', [self.division.pk], 6)]:
             with self.subTest(name=name):
                 response = self.client.get(reverse(name, args=args))
+                self.assertEqual(response.context['publication_count'], len(self.works))
                 self.assertEqual(self.ids(response, 'recent_works'), [work.pk for work in reversed(self.works[-limit:])])
                 self.assertContains(response, 'Войдите, чтобы поставить лайк.')
                 self.assertContains(response, 'Зарегистрироваться как читатель')
@@ -75,7 +76,7 @@ class PopularityTests(TestCase):
         self.client.force_login(self.student)
         response = self.client.get(reverse('research:index'), {'view': 'all'})
         row = next(work for work in response.context['page_obj'] if work.pk == most_liked.pk)
-        self.assertEqual(row.like_count, 13)
+        self.assertEqual(row.like_count, len(self.works) - 1)
         self.assertFalse(row.like_allowed)
         self.assertNotContains(response, reverse('research:work_like', args=[most_liked.pk]))
         self.assertNotIn(most_liked.pk, self.ids(self.client.get(reverse('archive:catalog'))))
@@ -99,5 +100,5 @@ class PopularityTests(TestCase):
         a = list(order_by_likes(with_likes(Work.objects.all())).values_list('pk', flat=True))
         b = list(order_by_likes(with_likes(Work.objects.all()), 'likes_asc').values_list('pk', flat=True))
         self.assertEqual(a, b)
-        self.assertEqual(len(set(a)), 14)
+        self.assertEqual(len(set(a)), len(self.works))
 

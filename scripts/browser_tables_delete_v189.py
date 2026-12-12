@@ -76,11 +76,28 @@ with sync_playwright() as p:
         go(guest,public);width(guest,'[data-document-readonly-content] table',280,'public')
         assert guest.request.get(BASE+attachment).status==200
         record('Exact table width persists through draft, reload, submission, review and publication')
-        go(student,path+'delete/');student.get_by_role('link',name='Отмена',exact=True).click();assert guest.request.get(BASE+public).status==200
+        assert student.request.get(BASE+path+'delete/').status==404
+        student.set_viewport_size({'width':390,'height':900})
+        go(student,public);student.get_by_role('link',name='Снять с публикации',exact=True).click()
+        student.locator('#id_reason').fill('Прошу снять работу с публикации.');save(student,'Отправить запрос')
+        expect(student.get_by_text('Запрос на снятие ожидает решения',exact=True)).to_be_visible()
+        assert guest.request.get(BASE+public).status==200
+        curator.set_viewport_size({'width':390,'height':900})
+        go(curator,'/research/');curator.get_by_role('link',name=re.compile('Запросы на снятие с публикации')).click()
+        expect(curator.get_by_role('link',name='student@example.test',exact=True)).to_have_attribute('href',re.compile('^mailto:student'))
+        assert curator.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        save(curator,'Отказать');assert guest.request.get(BASE+public).status==200
+        go(student,path);student.get_by_role('link',name='Снять с публикации',exact=True).click();save(student,'Отправить запрос')
+        go(curator,'/research/withdrawal-requests/');save(curator,'Одобрить снятие')
+        assert guest.request.get(BASE+public).status==404
+        assert guest.request.get(BASE+attachment).status==404
+        go(student,path);expect(student.get_by_text('Снято с публикации',exact=True).first).to_be_visible()
+        record('The student requests withdrawal; only the curator sees their email and can deny or approve; approval closes public file URLs')
+        go(student,path+'delete/');student.get_by_role('link',name='Отмена',exact=True).click()
         go(student,path+'delete/');student.locator('#id_confirm').check();save(student,'Удалить навсегда');student.wait_for_url(re.compile(r'/research/(?:\?.*)?$'))
         for route in (path,public,attachment,path+'edit/',path+'delete/'):
             assert student.request.get(BASE+route).status==404,route
-        record('Student cancels deletion safely, then permanently deletes a published work; old document and attachment URLs close')
+        record('Student cancels deletion safely, then permanently deletes the withdrawn work')
         new('Черновик для удаления куратором '+datetime.now(timezone.utc).isoformat());path=saved()
         go(curator,path);expect(curator.get_by_role('link',name='Удалить работу',exact=True)).to_be_visible()
         go(curator,path+'delete/');curator.locator('#id_confirm').check();save(curator,'Удалить навсегда')

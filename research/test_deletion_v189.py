@@ -38,8 +38,8 @@ class PermanentDeletionTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             delete_work(actor, work.pk, work.draft_revision, work.status, True)
 
-    def test_owner_can_permanently_delete_all_statuses_and_files(self):
-        for status in Work.Status.values:
+    def test_owner_can_permanently_delete_unpublished_works_and_files(self):
+        for status in [state for state in Work.Status.values if state != Work.Status.PUBLISHED]:
             with self.subTest(status=status):
                 work=self.work(status);pk=work.pk;file=work.draft.main_file
                 self.remove(self.student,work)
@@ -129,7 +129,7 @@ class PermanentDeletionTests(TestCase):
 
     def test_published_and_private_urls_close_immediately(self):
         work=self.work('PUBLISHED');pk=work.pk;version=work.current_version_id
-        response=self.client.post(reverse('research:delete',args=[pk]),{'expected_revision':work.draft_revision,'expected_status':work.status,'confirm':'on'})
+        response=self.curator_client.post(reverse('research:delete',args=[pk]),{'expected_revision':work.draft_revision,'expected_status':work.status,'confirm':'on'})
         self.assertEqual(response.status_code,302)
         for route,args in [('public_detail',[pk]),('public_download',[pk]),('detail',[pk]),('edit',[pk]),('delete',[pk]),('version_download',[pk,version])]:
             self.assertEqual(self.client.get(reverse('research:'+route,args=args)).status_code,404,route)
@@ -144,7 +144,7 @@ class ConcurrentDeletionTests(TransactionTestCase):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
         from django.db import close_old_connections
-        work=self.work('PUBLISHED');barrier=Barrier(2)
+        work=self.work('WITHDRAWN');barrier=Barrier(2)
         def run(actor):
             close_old_connections()
             try:

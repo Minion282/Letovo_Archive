@@ -47,7 +47,7 @@ def home(request):
     if archive:
         like_sort = selected_like_sort(request)
         works = order_by_likes(public_works(request.user), like_sort)
-        return render(request, 'archive/home.html', {'config': archive, 'divisions': Division.objects.filter(is_deleted=False), 'publication_count': works.count(), 'recent_works': works[:3], 'like_sort': like_sort})
+        return render(request, 'archive/home.html', {'config': archive, 'divisions': Division.objects.filter(is_deleted=False), 'publication_count': works.count(), 'recent_works': works[:15], 'like_sort': like_sort})
     bootstrap = Bootstrap.objects.filter(pk=1).first()
     from accounts.models import User
     registration_available = bool(bootstrap and not bootstrap.closed_at and not User.objects.filter(role='CURATOR').exists())

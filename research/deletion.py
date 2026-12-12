@@ -7,7 +7,8 @@ from django.http import Http404
 
 from .access import can_delete
 from .models import (Work, WorkDraft, WorkVersion, WorkImage, WorkAttachment,
-                     WorkLike, WorkEvent, ModerationDecision, Notification, DeletedWorkIdentity)
+                     WorkLike, WorkEvent, ModerationDecision, Notification, DeletedWorkIdentity,
+                     WithdrawalRequest)
 from .services import current_actor, locked_work
 from .storage_references import referenced_file_fields
 
@@ -49,6 +50,7 @@ def delete_work(actor, pk, expected_revision, expected_status, confirm=False):
     # first is the only circumstance in which the DB permits history deletion.
     with connection.cursor() as cursor:
         cursor.execute('DELETE FROM research_work WHERE id = %s', [str(pk)])
+    WithdrawalRequest.objects.filter(work_id=pk).delete()
     Notification.objects.filter(work_id=pk).delete()
     WorkEvent.objects.filter(work_id=pk).delete()
     ModerationDecision.objects.filter(version__work_id=pk).delete()

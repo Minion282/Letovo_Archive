@@ -4,8 +4,8 @@ from django.db import IntegrityError, transaction
 from django.http import Http404
 from django.utils import timezone
 from accounts.models import User
-from .models import Work, WorkDraft, WorkVersion, ModerationDecision, WorkEvent, Notification
-from .access import can_edit, approved_moderator, can_moderate
+from .models import Work, WorkDraft, WorkVersion, ModerationDecision, WorkEvent, Notification, WithdrawalRequest
+from .access import can_edit, approved_moderator, can_moderate, can_request_withdrawal
 from .validators import validate_document
 from uuid import UUID
 
@@ -446,6 +446,50 @@ def decide_work(actor, pk, version_pk, action, comment='', confirm=False, annota
     return work
 
 
+def _withdraw_publication(work, actor, reason):
+    work.status = Work.Status.WITHDRAWN
+    work.save(update_fields=['status', 'updated_at'])
+    event = WorkEvent.objects.create(work=work, version=work.published_version, actor=actor, action='WITHDRAWN', comment=reason)
+    work.withdrawal_requests.filter(status=WithdrawalRequest.Status.PENDING).update(status=WithdrawalRequest.Status.APPROVED)
+    notify(work, event, 'Ваша работа снята с публикации куратором. Причина доступна в истории.')
+    return work
+
+
+@transaction.atomic
+def request_withdrawal(actor, pk, reason=''):
+    work = locked_work(pk)
+    actor = current_actor(actor)
+    if not can_request_withdrawal(actor, work):
+        raise Http404
+    _, created = work.withdrawal_requests.get_or_create(
+        status=WithdrawalRequest.Status.PENDING, defaults={'reason': reason.strip()},
+    )
+    return created
+
+
+@transaction.atomic
+def decide_withdrawal_request(actor, pk, request_pk, action):
+    work = locked_work(pk)
+    actor = current_actor(actor)
+    if actor.role != 'CURATOR':
+        raise Http404
+    try:
+        application = work.withdrawal_requests.get(pk=request_pk)
+    except WithdrawalRequest.DoesNotExist:
+        raise Http404
+    if application.status != WithdrawalRequest.Status.PENDING or work.status != Work.Status.PUBLISHED:
+        raise ValidationError('Этот запрос уже рассмотрен или работа больше не опубликована.')
+    if action == 'approve':
+        _withdraw_publication(work, actor, 'По запросу автора.')
+    elif action == 'deny':
+        application.status = WithdrawalRequest.Status.DENIED
+        application.save(update_fields=['status'])
+        event = WorkEvent.objects.create(work=work, version=work.published_version, actor=actor, action='WITHDRAWAL_DENIED')
+        notify(work, event, 'Куратор отклонил запрос на снятие работы с публикации. Работа остаётся в архиве.')
+    else:
+        raise ValidationError('Выберите решение по запросу.')
+
+
 @transaction.atomic
 def change_visibility(actor, pk, expected_status, action, reason='', confirm=False):
     work = locked_work(pk)
@@ -460,9 +504,7 @@ def change_visibility(actor, pk, expected_status, action, reason='', confirm=Fal
     if action == 'withdraw' and work.status == Work.Status.PUBLISHED:
         if not reason:
             raise ValidationError('Укажите причину снятия с публикации.')
-        work.status = Work.Status.WITHDRAWN
-        event_action = 'WITHDRAWN'
-        message = 'Ваша работа снята с публикации куратором. Причина доступна в истории.'
+        return _withdraw_publication(work, actor, reason)
     elif action == 'restore' and work.status == Work.Status.WITHDRAWN:
         if not work.published_version_id or (work.published_version.main_file and not work.published_version.main_file.storage.exists(work.published_version.main_file.name)):
             raise ValidationError('Исходный файл отсутствует. Восстановите файл из резервной копии.')

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Запросы на снятие с публикации{% endblock %}
+{% block content %}
+<div class="research-dashboard">
+  <a class="back-link" href="{% url 'research:index' %}">Все работы</a>
+  <div class="page-heading">
+    <h1>Запросы на снятие с публикации</h1>
+  </div>
+  <div class="work-list">
+    {% for item in page_obj %}
+      <article class="card work-row">
+        <div class="work-row-main">
+          <span class="work-division">{{ item.work.division.name }}</span>
+          <h2><a href="{% url 'research:detail' item.work_id %}">{{ item.work.published_version.title }}</a></h2>
+          <p>{{ item.work.owner.full_name }} · <a href="mailto:{{ item.work.owner.email|urlencode }}">{{ item.work.owner.email }}</a></p>
+          {% if item.reason %}<p>{{ item.reason|linebreaksbr }}</p>{% endif %}
+          <p class="muted">Получен <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'d.m.Y H:i' }}</time></p>
+          <form method="post" action="{% url 'research:decide_withdrawal' item.work_id item.pk %}" class="actions">
+            {% csrf_token %}
+            <button type="submit" class="button" name="action" value="approve">Одобрить снятие</button>
+            <button type="submit" class="button secondary" name="action" value="deny">Отказать</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card empty-state"><h2>Запросов на рассмотрении нет</h2></div>
+    {% endfor %}
+  </div>
+  {% include 'research/pagination.html' %}
+</div>
+{% endblock %}

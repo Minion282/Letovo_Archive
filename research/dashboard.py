@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_safe
@@ -12,7 +12,7 @@ from django.views.decorators.http import require_safe
 from archive.models import ArchiveSettings, Division
 from accounts.scope import get_active_division, assigned_moderator_for, accessible_divisions
 from .access import approved_moderator, private_works
-from .models import Work, WorkDraft
+from .models import Work, WorkDraft, WithdrawalRequest
 from .likes import with_likes, order_by_likes, selected_like_sort
 
 
@@ -123,6 +123,10 @@ def index(request):
         }
         works = queryset.aggregate(total=Count('pk'), published=Count('pk', filter=Q(status='PUBLISHED')))
         overview = {**people, **works}
+    elif role == 'STUDENT':
+        queryset = queryset.annotate(withdrawal_pending=Exists(WithdrawalRequest.objects.filter(
+            work_id=OuterRef('pk'), status=WithdrawalRequest.Status.PENDING,
+        )))
     if statuses is not None:
         queryset = queryset.filter(status__in=statuses) if statuses else queryset.none()
     raw_query = request.GET.get('q', '').strip()

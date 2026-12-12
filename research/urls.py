@@ -1,9 +1,10 @@
 from django.urls import path
-from . import views, edit_views, dashboard, document_views, assets_views, likes_views, moderator_students
+from . import views, edit_views, dashboard, document_views, assets_views, likes_views, moderator_students, withdrawal_views
 app_name = 'research'
 urlpatterns = [
     path('',dashboard.index,name='index'),
     path('students/',moderator_students.assigned_students,name='moderator_students'),
+    path('withdrawal-requests/', withdrawal_views.queue, name='withdrawal_requests'),
     path('new/',edit_views.new,name='new'),
     path('new/prepare/',edit_views.prepare_document,name='prepare_document'),
     path('<uuid:pk>/autosave/',edit_views.autosave,name='autosave'),
@@ -20,6 +21,8 @@ urlpatterns = [
     path('<uuid:pk>/recall/',views.recall,name='recall'),
     path('<uuid:pk>/decision/',views.decision,name='decision'),
     path('<uuid:pk>/visibility/',views.visibility,name='visibility'),
+    path('<uuid:pk>/withdrawal-request/', withdrawal_views.create_request, name='request_withdrawal'),
+    path('<uuid:pk>/withdrawal-request/<int:request_pk>/decision/', withdrawal_views.decide, name='decide_withdrawal'),
     path('<uuid:pk>/versions/<uuid:version_pk>/download/',views.version_download,name='version_download'),
     path('<uuid:pk>/draft/download/',views.draft_download,name='draft_download'),
     path('<uuid:pk>/attachments/',assets_views.upload_attachment,name='upload_attachment'),

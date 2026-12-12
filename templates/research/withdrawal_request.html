@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Запрос на снятие с публикации{% endblock %}
+{% block content %}
+<div class="narrow research-confirmation">
+  <a class="back-link" href="{% url 'research:detail' work.pk %}">Вернуться к работе</a>
+  <h1>Запрос на снятие с публикации</h1>
+  <p>{{ work.published_version.title }}</p>
+  <p class="notice">Работа останется опубликованной до одобрения куратора. Решение появится в уведомлениях.</p>
+  <form method="post" class="form card">
+    {% csrf_token %}
+    {% include 'includes/form_fields.html' %}
+    <button class="button" type="submit">Отправить запрос</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% if request.user.role == 'CURATOR' %}
+  <a class="button secondary" href="{% url 'research:visibility' work.pk %}">Снять с публикации</a>
+{% elif work.withdrawal_pending %}
+  <span class="badge">Запрос на снятие ожидает решения</span>
+{% else %}
+  <a class="button secondary" href="{% url 'research:request_withdrawal' work.pk %}">Снять с публикации</a>
+{% endif %}

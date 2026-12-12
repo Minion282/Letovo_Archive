@@ -10,6 +10,7 @@
 {% if editable %}{% if can_submit_revisions %}<a class="button" href="{% url 'research:submit' work.pk %}">{% if request.user.role == 'CURATOR' %}Опубликовать напрямую{% elif work.status == 'CHANGES_REQUESTED' %}Отправить повторно{% else %}Отправить на проверку{% endif %}</a>{% elif unresolved_annotations_count %}<button class="button" type="button" disabled aria-describedby="remaining-review-comments">Отправить повторно</button>{% endif %}<a class="button button-secondary" href="{% url 'research:edit' work.pk %}">Редактировать</a>{% endif %}
 {% if can_decide %}<a class="button" href="{% url 'research:decision' work.pk %}">Принять решение</a>{% endif %}
 {% if can_recall %}<a class="button button-secondary" href="{% url 'research:recall' work.pk %}">Отозвать в черновик</a>{% endif %}
+{% if show_publication_actions %}{% include 'research/publication_action.html' %}{% endif %}
 {% if can_delete_work %}<a class="button danger" href="{% url 'research:delete' work.pk %}">Удалить работу</a>{% endif %}
 </div></div>
 {% include 'research/work_like.html' %}
@@ -19,7 +20,7 @@
 {% if show_draft and snapshot %}<p class="draft-version-note muted">{% if work.status == 'CHANGES_REQUESTED' %}Показаны ваши текущие правки. Модератор увидит их после повторной отправки.{% else %}Работа возвращена в черновик. История прежней отправки сохранена; новые правки модератору не видны.{% endif %}</p>{% endif %}
 <section class="card detail-section document-metadata-card" aria-label="Содержание работы">{% if metadata %}{% include 'research/metadata.html' with hide_title=True %}{% endif %}{% if show_draft and draft.main_file %}<a class="button button-secondary" href="{% url 'research:draft_download' work.pk %}">Скачать файл черновика</a>{% elif snapshot.main_file %}<a class="button button-secondary" href="{% url 'research:version_download' work.pk snapshot.pk %}">Скачать версию {{ snapshot.number }}</a>{% endif %}</section>
 {% if work.status == 'PUBLISHED' %}<p><a class="text-link" href="{% url 'research:public_detail' work.pk %}">Открыть публичную карточку</a></p>{% endif %}
-{% if request.user.role == 'CURATOR' %}{% if work.status == 'PUBLISHED' or work.status == 'WITHDRAWN' %}<section class="card detail-section publication-controls"><div><h2>Управление публикацией</h2><p class="muted">Измените доступность работы для посетителей. История и файлы сохранятся.</p></div><a class="button button-secondary" href="{% url 'research:visibility' work.pk %}">{% if work.status == 'PUBLISHED' %}Снять с публикации{% else %}Восстановить публикацию{% endif %}</a></section>{% endif %}{% endif %}
+{% if request.user.role == 'CURATOR' and work.status == 'WITHDRAWN' %}<section class="card detail-section publication-controls"><div><h2>Управление публикацией</h2><p class="muted">Восстановите доступ посетителей к работе. История и файлы сохранятся.</p></div><a class="button button-secondary" href="{% url 'research:visibility' work.pk %}">Восстановить публикацию</a></section>{% endif %}
 
 {% if latest_review_changes %}{% include 'research/field_changes.html' with report=latest_review_changes %}{% endif %}
 {% include 'research/metadata_comments.html' with comments=metadata_comment_rows %}
