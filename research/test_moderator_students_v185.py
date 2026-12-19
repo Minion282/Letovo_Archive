@@ -1,8 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from accounts.models import Membership, User
-from archive.models import ArchiveSettings, Division
-from research.models import Work
+from archive.models import ArchiveSettings, Division, Section, Topic
+from research.models import Work, WorkDraft, WorkVersion
 
 
 class AssignedStudentsDirectoryTests(TestCase):
@@ -59,3 +60,60 @@ class AssignedStudentsDirectoryTests(TestCase):
         self.assertEqual(first.context['page_obj'].paginator.count,41)
         self.assertEqual(len(first.context['page_obj']),40);self.assertEqual(len(second.context['page_obj']),1)
         self.assertContains(first,'Следующая');self.assertContains(second,'Предыдущая')
+
+    def test_table_uses_request_until_work_exists_and_shows_only_local_work_metadata(self):
+        Membership.objects.filter(user=self.empty_student, division=self.division).update(
+            moderator_request_title='План из заявки', moderator_request_abstract='Закрытая аннотация заявки',
+        )
+        foreign_work = Work.objects.create(owner=self.empty_student, division=self.second)
+        WorkDraft.objects.create(work=foreign_work, title='Чужой раздел')
+        reserved = Work.objects.create(owner=self.empty_student, division=self.division, draft_revision=1)
+        WorkDraft.objects.create(work=reserved, research_year=timezone.localdate().year)
+        response = self.client.get(self.url)
+        for value in ('<table>', 'Имя', 'Почта', 'Название работы', 'Стадия',
+                      self.empty_student.email, 'План из заявки', 'Из заявки', 'Пока нет работы'):
+            self.assertContains(response, value)
+        for secret in ('Закрытая аннотация заявки', 'Чужой раздел', self.foreign_student.email):
+            self.assertNotContains(response, secret)
+
+        work = Work.objects.create(owner=self.empty_student, division=self.division)
+        WorkDraft.objects.create(work=work, title='Актуальный черновик', abstract='Приватная аннотация черновика')
+        Work.objects.filter(pk=reserved.pk).update(updated_at=timezone.now())
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Актуальный черновик')
+        self.assertContains(response, '>Черновик</span>')
+        self.assertNotContains(response, 'План из заявки')
+        self.assertNotContains(response, 'Приватная аннотация черновика')
+        self.assertNotContains(response, reverse('research:detail', args=[work.pk]))
+
+    def test_work_stages_follow_the_active_division_topic_requirement(self):
+        category = Section.objects.create(division=self.division, name='История', description='Описание')
+        topic = Topic.objects.create(section=category, name='Источники', description='Описание')
+        work = Work.objects.create(owner=self.empty_student, division=self.division)
+        version = WorkVersion.objects.create(work=work, number=1, title='Отправленное название', section=category)
+        with_topic = WorkVersion.objects.create(
+            work=work, number=2, title='Название с темой', section=category, topic=topic,
+        )
+        WorkDraft.objects.create(work=work, title='Название после доработки', section=category)
+        Work.objects.filter(pk=work.pk).update(status=Work.Status.CHANGES_REQUESTED, current_version=version)
+        response = self.client.get(self.url)
+        self.assertContains(response, '>На доработке</span>')
+        self.assertContains(response, 'Название после доработки')
+
+        Work.objects.filter(pk=work.pk).update(status=Work.Status.PENDING_REVIEW)
+        response = self.client.get(self.url)
+        self.assertContains(response, '>Нет темы</span>')
+        self.assertContains(response, 'Отправленное название')
+        self.assertContains(response, reverse('research:detail', args=[work.pk]))
+
+        Work.objects.filter(pk=work.pk).update(current_version=with_topic)
+        self.assertContains(self.client.get(self.url), '>Готово к публикации</span>')
+        Topic.objects.filter(pk=topic.pk).update(is_active=False)
+        self.assertContains(self.client.get(self.url), '>Нет темы</span>')
+        Division.objects.filter(pk=self.division.pk).update(uses_topics=False)
+        self.assertContains(self.client.get(self.url), '>Готово к публикации</span>')
+
+        Work.objects.filter(pk=work.pk).update(
+            status=Work.Status.PUBLISHED, published_version=with_topic, published_at=timezone.now(),
+        )
+        self.assertContains(self.client.get(self.url), '>Опубликована</span>')

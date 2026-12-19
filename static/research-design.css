@@ -9,6 +9,17 @@
 .research-dashboard .metric-card strong {font-size:36px;line-height:1.1;letter-spacing:-.04em;color:var(--accent);}
 .research-dashboard .metric-card span {font-size:15px;color:var(--ink);font-weight:600;}
 .research-dashboard > .notice {margin-block:0 28px;}
+.moderator-students-table table {min-width:40rem;table-layout:fixed;font-size:14px;}
+.moderator-students-table thead th {font-size:13px;}
+.moderator-students-table thead th:nth-child(1) {width:23%;}
+.moderator-students-table thead th:nth-child(2) {width:25%;}
+.moderator-students-table thead th:nth-child(4) {width:22%;}
+.moderator-students-table tbody th {background:transparent;color:var(--ink);font:inherit;font-weight:650;white-space:normal;}
+.moderator-students-table tbody th,.moderator-students-table td {overflow-wrap:anywhere;}
+.moderator-students-table tbody tr:last-child th {border-bottom:0;}
+.moderator-students-table .roster-note {display:block;margin-top:5px;font-size:12px;font-weight:400;}
+.moderator-students-table .badge {font-size:12px;}
+.moderator-students-table:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
 .research-workspace .work-tabs {display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:0 0 20px;}
 .research-workspace .work-tabs a {display:flex;justify-content:center;align-items:center;min-height:42px;padding:9px 16px;border:0;border-radius:8px;font-size:14px;line-height:1.45;color:var(--muted);font-weight:650;}
 .research-workspace .work-tabs a:hover {background:var(--surface-soft,var(--accent-soft));color:var(--ink);}
