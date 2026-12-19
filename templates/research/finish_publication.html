@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Публикация одобренной работы{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a class="back-link" href="{% url 'research:detail' work.pk %}">Работа и история</a>
+  <header class="page-heading">
+    <h1>Публикация одобренной работы</h1>
+    <p>{{ metadata.title }}</p>
+    <p class="muted">{{ metadata.section.name }}</p>
+  </header>
+  <form method="post" class="form card">
+    {% csrf_token %}
+    {% if no_topics %}<p class="notice">В данной категории отсутствуют подходящие темы. Публикация работы невозможна до назначения темы.</p>{% endif %}
+    {% include 'includes/form_fields.html' %}
+    <div class="actions">
+      <button class="button" type="submit"{% if no_topics %} disabled{% endif %}>Опубликовать</button>
+      <a class="button secondary" href="{% url 'research:detail' work.pk %}">Вернуться к работе</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

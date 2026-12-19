@@ -9,11 +9,13 @@
 <div class="page-heading work-heading"><div><p class="eyebrow">{% if work.owner_id == request.user.pk %}Моя работа{% else %}Работа участника{% endif %}</p><h1>{{ display_title }}</h1><span class="badge status-{{ work.status|lower }}">{{ work.get_status_display }}</span></div><div class="actions primary-actions">
 {% if editable %}{% if can_submit_revisions %}<a class="button" href="{% url 'research:submit' work.pk %}">{% if request.user.role == 'CURATOR' %}Опубликовать напрямую{% elif work.status == 'CHANGES_REQUESTED' %}Отправить повторно{% else %}Отправить на проверку{% endif %}</a>{% elif unresolved_annotations_count %}<button class="button" type="button" disabled aria-describedby="remaining-review-comments">Отправить повторно</button>{% endif %}<a class="button button-secondary" href="{% url 'research:edit' work.pk %}">Редактировать</a>{% endif %}
 {% if can_decide %}<a class="button" href="{% url 'research:decision' work.pk %}">Принять решение</a>{% endif %}
+{% if can_finish_publication %}<a class="button" href="{% url 'research:finish_publication' work.pk %}">Завершить публикацию</a>{% endif %}
 {% if can_recall %}<a class="button button-secondary" href="{% url 'research:recall' work.pk %}">Отозвать в черновик</a>{% endif %}
 {% if show_publication_actions %}{% include 'research/publication_action.html' %}{% endif %}
 {% if can_delete_work %}<a class="button danger" href="{% url 'research:delete' work.pk %}">Удалить работу</a>{% endif %}
 </div></div>
 {% include 'research/work_like.html' %}
+{% if work.status == 'AWAITING_TOPIC' %}<p class="notice">Работа одобрена. Для публикации нужно назначить тему.</p>{% endif %}
 {% if editable and unresolved_annotations_count %}<div class="notice" id="remaining-review-comments" role="status">Замечания к работе: осталось {{ unresolved_annotations_count }}. <a href="{% url 'research:edit' work.pk %}">Откройте редактор и отметьте исправленные замечания выполненными</a>, чтобы отправить работу повторно.</div>{% endif %}
 {% if work.owner_id == request.user.pk and request.user.role == 'STUDENT' and not assigned_moderator and work.division.is_active and not work.division.is_deleted %}
 <div class="notice"><strong>Модератор ещё не назначен.</strong>

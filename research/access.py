@@ -4,14 +4,14 @@ from .models import Work
 
 
 def assignment_metadata(work):
-    return work.current_version if work.status == Work.Status.PENDING_REVIEW else work.draft
+    return work.current_version if work.status in (Work.Status.PENDING_REVIEW, Work.Status.AWAITING_TOPIC) else work.draft
 
 
 def works_for_assignment(student, division):
     draft_statuses = (Work.Status.DRAFT, Work.Status.CHANGES_REQUESTED)
     open_draft = Q(status__in=draft_statuses, draft__section__is_active=True,
                    draft__section__is_deleted=False) & ~Q(draft__title='')
-    open_submission = Q(status=Work.Status.PENDING_REVIEW, current_version__section__is_active=True,
+    open_submission = Q(status__in=(Work.Status.PENDING_REVIEW, Work.Status.AWAITING_TOPIC), current_version__section__is_active=True,
                         current_version__section__is_deleted=False) & ~Q(current_version__title='')
     return Work.objects.filter(owner=student, division=division).filter(open_draft | open_submission).select_related(
         'draft__section', 'current_version__section',
@@ -73,3 +73,9 @@ def can_moderate(user, work):
         return False
     from accounts.models import Membership
     return Membership.objects.filter(user=work.owner, division=work.division, assigned_moderator=user).exists()
+
+
+def can_publish_approved(user, work):
+    return work.division.is_active and not work.division.is_deleted and (
+        (user.is_authenticated and user.is_active and user.role == 'CURATOR') or can_moderate(user, work)
+    )

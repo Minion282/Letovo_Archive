@@ -216,6 +216,20 @@ class SubmitForm(forms.Form):
             )
 
 
+class ApprovedPublicationForm(forms.Form):
+    version_pk = forms.UUIDField(widget=forms.HiddenInput)
+    topic = forms.ModelChoiceField(label='Тема', queryset=Topic.objects.none(), empty_label='Выберите тему')
+
+    def __init__(self, *args, work, **kwargs):
+        super().__init__(*args, **kwargs)
+        if work.division.uses_topics:
+            self.fields['topic'].queryset = Topic.objects.filter(
+                section_id=work.current_version.section_id, section__is_deleted=False, is_active=True, is_deleted=False,
+            )
+        else:
+            del self.fields['topic']
+
+
 class DecisionForm(forms.Form):
     review_title=forms.CharField(label='Название',max_length=255)
     review_abstract=forms.CharField(label='Аннотация',max_length=10000,widget=forms.Textarea(attrs={'rows':5}))
@@ -229,7 +243,10 @@ class DecisionForm(forms.Form):
     document_comments=forms.JSONField(required=False,widget=forms.HiddenInput)
     metadata_comments=forms.JSONField(required=False,widget=forms.HiddenInput)
     version_pk=forms.UUIDField(widget=forms.HiddenInput)
-    action=forms.ChoiceField(label='Решение',choices=ModerationDecision.Action.choices)
+    action=forms.ChoiceField(label='Решение',choices=[
+        (value, label) for value, label in ModerationDecision.Action.choices
+        if value != ModerationDecision.Action.APPROVED_PENDING_TOPIC
+    ])
     comment=forms.CharField(label='Общий комментарий или причина',required=False,max_length=5000,widget=forms.Textarea(attrs={'rows':5}))
     confirm=forms.BooleanField(label='Подтверждаю решение по работе')
 

@@ -743,16 +743,22 @@
 .document-prose img[data-image-layout='wrap'][data-image-wrap='left'],
 .document-readonly img[data-image-layout='wrap'][data-image-wrap='left'],
 .document-prose img.image-layout-wrap.float-left,
-.document-readonly img.image-layout-wrap.float-left { float: left; margin: 5px 18px 12px 0; }
+.document-readonly img.image-layout-wrap.float-left { float: left; margin: 5px 18px 0 0; }
 .document-prose img[data-image-layout='wrap'][data-image-wrap='right'],
 .document-readonly img[data-image-layout='wrap'][data-image-wrap='right'],
 .document-prose img.image-layout-wrap.float-right,
-.document-readonly img.image-layout-wrap.float-right { float: right; margin: 5px 0 12px 18px; }
+.document-readonly img.image-layout-wrap.float-right { float: right; margin: 5px 0 0 18px; }
 .document-prose img[data-image-layout='block'],
 .document-readonly img[data-image-layout='block'],
 .document-prose img.image-layout-block,
 .document-readonly img.image-layout-block {
-  display: block; float: none; clear: both; margin: 16px 0;
+  display: block; float: none; clear: both; margin: 0;
+}
+/* The editor's synthetic caret break is not a blank line in the document. */
+.document-prose img.document-image + .ProseMirror-separator { position: absolute; }
+.document-prose img.document-image + br.ProseMirror-trailingBreak,
+.document-prose img.document-image + .ProseMirror-separator + br.ProseMirror-trailingBreak {
+  display: none;
 }
 /* A document-local counter keeps unrelated lists and responsive containers out
    of hierarchical markers. Trusted renderers set the initial value from start. */

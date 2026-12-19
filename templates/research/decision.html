@@ -13,7 +13,7 @@
       <section class="card" aria-labelledby="publication-topic-heading">
         <h2 id="publication-topic-heading">Назначьте тему для публикации</h2>
         {% if has_topics %}
-          <p class="muted">Выберите подходящую тему. Если такой темы нет, отмените публикацию и дождитесь её добавления.</p>
+          <p class="muted">Выберите подходящую тему для публикации. Если нужной темы ещё нет, сохраните одобрение и опубликуйте работу позже.</p>
         {% else %}
           <p class="notice">В данной категории отсутствуют подходящие темы. Публикация работы невозможна до назначения темы.</p>
         {% endif %}
@@ -21,7 +21,8 @@
         <p class="helptext" data-topic-help aria-live="polite"></p>
         <input type="hidden" name="assign_topic" value="1">
         <div class="actions">
-          <button class="button" type="submit">Сохранить решение</button>
+          <button class="button" type="submit">Опубликовать</button>
+          <button class="button secondary" type="submit" name="topic_action" value="defer">Одобрить и отложить публикацию</button>
           <a class="button secondary" href="{% url 'research:detail' work.pk %}">Отменить публикацию</a>
         </div>
       </section>

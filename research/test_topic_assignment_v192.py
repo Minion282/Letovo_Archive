@@ -81,6 +81,42 @@ class DeferredClassificationTests(TestCase):
         work.refresh_from_db()
         self.assertEqual(work.published_version.topic_id, valid.pk)
 
+    def test_moderator_can_approve_without_publishing_then_finish_with_a_topic(self):
+        self.enable_topics()
+        work = self.draft()
+        work = submit_work(self.student, work.pk, work.draft_revision, True)
+        review = reverse('research:decision', args=[work.pk])
+        finish = reverse('research:finish_publication', args=[work.pk])
+        public = reverse('research:public_detail', args=[work.pk])
+        payload = {'action': 'APPROVED', 'version_pk': work.current_version_id, 'confirm': 'on'}
+        self.assertContains(self.mod_client.post(review, payload), 'Одобрить и отложить публикацию')
+        self.assertEqual(self.mod_client.post(review, {
+            **payload, 'assign_topic': '1', 'topic_action': 'defer', 'review_title': 'Название после одобрения',
+        }).status_code, 302)
+        work.refresh_from_db()
+        self.assertEqual(work.status, Work.Status.AWAITING_TOPIC)
+        self.assertEqual(work.current_version.title, 'Название после одобрения')
+        self.assertEqual(work.current_version.decision.action, ModerationDecision.Action.APPROVED_PENDING_TOPIC)
+        self.assertIsNone(work.published_version_id)
+        self.assertEqual(Client().get(public).status_code, 404)
+        self.assertEqual(self.client.get(finish).status_code, 404)
+        self.assertContains(self.mod_client.get(finish), 'Публикация работы невозможна до назначения темы.')
+        self.assertContains(self.mod_client.get(reverse('research:moderator_students')), 'Одобрено · ожидает тему')
+
+        other = Section.objects.create(division=self.division, name='Другая категория', description='Описание')
+        wrong = Topic.objects.create(section=other, name='Другая тема', description='Описание')
+        data = {'version_pk': work.current_version_id}
+        self.assertEqual(self.mod_client.post(finish, {**data, 'topic': wrong.pk}).status_code, 200)
+        work.refresh_from_db()
+        self.assertEqual(work.status, Work.Status.AWAITING_TOPIC)
+        topic = Topic.objects.create(section=self.section, name='Подходящая тема', description='Описание')
+        self.assertEqual(self.mod_client.post(finish, {**data, 'topic': topic.pk}).status_code, 302)
+        work.refresh_from_db()
+        self.assertEqual(work.status, Work.Status.PUBLISHED)
+        self.assertEqual(work.published_version.topic_id, topic.pk)
+        self.assertEqual(ModerationDecision.objects.filter(version__work=work).count(), 1)
+        self.assertEqual(Client().get(public).status_code, 200)
+
     def test_assignment_uses_category_and_title_and_rejects_closed_work(self):
         work = self.draft()
         closed = Section.objects.create(division=self.division, name='Закрытая категория', description='Описание')

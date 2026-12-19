@@ -21,6 +21,7 @@ urlpatterns = [
     path('<uuid:pk>/submit/',views.submit,name='submit'),
     path('<uuid:pk>/recall/',views.recall,name='recall'),
     path('<uuid:pk>/decision/',views.decision,name='decision'),
+    path('<uuid:pk>/publish-approved/',views.finish_publication,name='finish_publication'),
     path('<uuid:pk>/visibility/',views.visibility,name='visibility'),
     path('<uuid:pk>/withdrawal-request/', withdrawal_views.create_request, name='request_withdrawal'),
     path('<uuid:pk>/withdrawal-request/<int:request_pk>/decision/', withdrawal_views.decide, name='decide_withdrawal'),

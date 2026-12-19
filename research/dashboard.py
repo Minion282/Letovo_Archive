@@ -19,6 +19,7 @@ from .likes import with_likes, order_by_likes, selected_like_sort
 ROLE_TABS = {
     'MODERATOR': (
         ('queue', 'Ожидают проверки', ('PENDING_REVIEW',)),
+        ('awaiting_topic', 'Ожидают тему', ('AWAITING_TOPIC',)),
         ('all', 'Все работы', None),
         ('changes_requested', 'На доработке', ('CHANGES_REQUESTED',)),
         ('published', 'Опубликованы', ('PUBLISHED',)),
@@ -29,6 +30,7 @@ ROLE_TABS = {
         ('all', 'Все работы', None),
         ('drafts', 'Черновики', ('DRAFT',)),
         ('pending', 'На проверке', ('PENDING_REVIEW',)),
+        ('awaiting_topic', 'Ожидают тему', ('AWAITING_TOPIC',)),
         ('changes', 'На доработке', ('CHANGES_REQUESTED',)),
         ('published', 'Опубликованы', ('PUBLISHED',)),
         ('withdrawn', 'Сняты с публикации', ('WITHDRAWN',)),
@@ -36,6 +38,7 @@ ROLE_TABS = {
     'CURATOR': (
         ('all', 'Все работы', None),
         ('pending', 'На проверке', ('PENDING_REVIEW',)),
+        ('awaiting_topic', 'Ожидают тему', ('AWAITING_TOPIC',)),
         ('published', 'Опубликованы', ('PUBLISHED',)),
         ('drafts', 'Черновики', ('DRAFT',)),
         ('changes', 'На доработке', ('CHANGES_REQUESTED',)),

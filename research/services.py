@@ -5,7 +5,7 @@ from django.http import Http404
 from django.utils import timezone
 from accounts.models import User
 from .models import Work, WorkDraft, WorkVersion, ModerationDecision, WorkEvent, Notification, WithdrawalRequest
-from .access import can_edit, can_moderate, can_request_withdrawal
+from .access import can_edit, can_moderate, can_publish_approved, can_request_withdrawal
 from .validators import validate_document
 from uuid import UUID
 
@@ -414,8 +414,49 @@ def reviewed_metadata_version(work, source, actor, review_title=None, review_top
     return snapshot
 
 
+def validate_approved_content(work):
+    from .assets import validate_publication_cover
+    from .document import ensure_document_images, has_document_content
+
+    version = work.current_version
+    if not version.section_id or version.section.is_deleted:
+        raise ValidationError('Перед публикацией выберите доступную категорию.')
+    if version.main_file and not version.main_file.storage.exists(version.main_file.name):
+        raise ValidationError('Файл версии отсутствует. Обратитесь к оператору архива.')
+    ensure_document_images(version.body, work)
+    if version.kind == 'MATERIAL' and not version.main_file:
+        raise ValidationError('Для материала требуется основной файл. Верните работу автору для загрузки файла.')
+    if version.kind != 'MATERIAL' and not has_document_content(version.body) and not (work.legacy_file_only and version.main_file):
+        raise ValidationError('Для публикации исследования требуется основной текст. Верните работу автору для заполнения.')
+    validate_publication_cover(version, work)
+
+
+def _set_published(work):
+    work.status = Work.Status.PUBLISHED
+    work.published_version = work.current_version
+    work.published_at = timezone.now()
+
+
 @transaction.atomic
-def decide_work(actor, pk, version_pk, action, comment='', confirm=False, annotated_body=None, annotations=None, review_title=None, review_topic=UNCHANGED_TOPIC, review_data=None, metadata_comments=None):
+def publish_approved_work(actor, pk, version_pk, topic):
+    work = locked_work(pk)
+    actor = current_actor(actor)
+    if not can_publish_approved(actor, work):
+        raise Http404
+    if work.status != Work.Status.AWAITING_TOPIC or str(work.current_version_id) != str(version_pk):
+        raise ValidationError('Состояние работы изменилось. Обновите страницу.')
+    work.current_version = reviewed_metadata_version(work, work.current_version, actor, review_topic=topic)
+    validate_approved_content(work)
+    validate_publication_topic(work, work.current_version)
+    _set_published(work)
+    work.save()
+    event = WorkEvent.objects.create(work=work, version=work.current_version, actor=actor, action='PUBLISHED_AFTER_TOPIC')
+    notify(work, event, 'Одобренная работа опубликована.')
+    return work
+
+
+@transaction.atomic
+def decide_work(actor, pk, version_pk, action, comment='', confirm=False, annotated_body=None, annotations=None, review_title=None, review_topic=UNCHANGED_TOPIC, review_data=None, metadata_comments=None, *, defer_publication=False):
     work = locked_work(pk)
     from accounts.models import Membership
     Membership.objects.select_for_update().filter(user=work.owner, division=work.division).first()
@@ -429,18 +470,15 @@ def decide_work(actor, pk, version_pk, action, comment='', confirm=False, annota
         raise ValidationError('Решение уже принято или показанная версия устарела. Обновите страницу.')
     if not confirm:
         raise ValidationError('Подтвердите решение.')
-    if action not in ModerationDecision.Action.values:
+    if action not in ('APPROVED', 'CHANGES_REQUESTED', 'REJECTED'):
         raise ValidationError('Выберите допустимое решение.')
+    if defer_publication and action != 'APPROVED':
+        raise ValidationError('Отложить публикацию можно после одобрения.')
     comment = comment.strip()
     if len(comment) > 5000:
         raise ValidationError('Замечание должно содержать не более 5000 символов.')
     if action != 'APPROVED' and not comment:
         raise ValidationError('Для возврата или отклонения требуется причина.')
-    if action == 'APPROVED' and work.current_version.main_file and not work.current_version.main_file.storage.exists(work.current_version.main_file.name):
-        raise ValidationError('Файл версии отсутствует. Обратитесь к оператору архива.')
-    if action == 'APPROVED':
-        from .document import ensure_document_images
-        ensure_document_images(work.current_version.body, work)
     from .document import validate_review
     if action == 'CHANGES_REQUESTED':
         reviewed_body, reviewed_annotations = validate_review(annotated_body if annotated_body is not None else work.current_version.body, annotations or [], work.current_version.body, work)
@@ -454,23 +492,20 @@ def decide_work(actor, pk, version_pk, action, comment='', confirm=False, annota
     if action != 'CHANGES_REQUESTED' and reviewed_metadata_comments:
         raise ValidationError('Замечания к полям доступны при возврате на доработку.')
     work.current_version = reviewed_metadata_version(work, source, actor, review_title, review_topic, review_data)
-    if action=='APPROVED':
-        if not work.current_version.section_id or work.current_version.section.is_deleted:
-            raise ValidationError('Перед публикацией выберите доступную категорию.')
-        validate_publication_topic(work, work.current_version)
-        if work.current_version.kind=='MATERIAL' and not work.current_version.main_file:
-            raise ValidationError('Для материала требуется основной файл. Верните работу автору для загрузки файла.')
-        from .assets import validate_publication_cover
-        validate_publication_cover(work.current_version,work)
-        from .document import has_document_content
-        if work.current_version.kind!='MATERIAL' and not has_document_content(work.current_version.body) and not (work.legacy_file_only and work.current_version.main_file):
-            raise ValidationError('Для публикации исследования требуется основной текст. Верните работу автору для заполнения.')
-    decision = ModerationDecision.objects.create(version=work.current_version, moderator=actor, action=action, comment=comment, annotated_body=reviewed_body, annotations=reviewed_annotations, metadata_comments=reviewed_metadata_comments)
-    event = WorkEvent.objects.create(work=work, version=work.current_version, actor=actor, action=action, comment=comment)
     if action == 'APPROVED':
-        work.status = Work.Status.PUBLISHED
-        work.published_version = work.current_version
-        work.published_at = timezone.now()
+        if not defer_publication:
+            validate_publication_topic(work, work.current_version)
+        elif not work.division.uses_topics or active_topic(work.current_version):
+            raise ValidationError('Тема уже назначена или не требуется. Нажмите «Опубликовать».')
+        validate_approved_content(work)
+    recorded_action = ModerationDecision.Action.APPROVED_PENDING_TOPIC if defer_publication else action
+    ModerationDecision.objects.create(version=work.current_version, moderator=actor, action=recorded_action, comment=comment, annotated_body=reviewed_body, annotations=reviewed_annotations, metadata_comments=reviewed_metadata_comments)
+    event = WorkEvent.objects.create(work=work, version=work.current_version, actor=actor, action=recorded_action, comment=comment)
+    if defer_publication:
+        work.status = Work.Status.AWAITING_TOPIC
+        message = 'Работа одобрена. Она будет опубликована после назначения темы.'
+    elif action == 'APPROVED':
+        _set_published(work)
         message = 'Ваше исследование одобрено и опубликовано.'
     elif action == 'CHANGES_REQUESTED':
         work.status = Work.Status.CHANGES_REQUESTED

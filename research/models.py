@@ -16,6 +16,7 @@ class Work(models.Model):
     class Status(models.TextChoices):
         DRAFT = 'DRAFT', 'Черновик'
         PENDING_REVIEW = 'PENDING_REVIEW', 'Ожидает проверки'
+        AWAITING_TOPIC = 'AWAITING_TOPIC', 'Одобрено · ожидает тему'
         CHANGES_REQUESTED = 'CHANGES_REQUESTED', 'На доработке'
         REJECTED = 'REJECTED', 'Отклонено'
         PUBLISHED = 'PUBLISHED', 'Опубликовано'
@@ -135,6 +136,7 @@ class WorkVersion(Metadata):
 class ModerationDecision(models.Model):
     class Action(models.TextChoices):
         APPROVED = 'APPROVED', 'Одобрено и опубликовано'
+        APPROVED_PENDING_TOPIC = 'APPROVED_PENDING_TOPIC', 'Одобрено · ожидает тему'
         CHANGES_REQUESTED = 'CHANGES_REQUESTED', 'Возвращено на доработку'
         REJECTED = 'REJECTED', 'Отклонено'
 
@@ -148,7 +150,12 @@ class ModerationDecision(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(action='APPROVED') | ~Q(comment=''), name='decision_reason_required')]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(action__in=('APPROVED', 'APPROVED_PENDING_TOPIC')) | ~Q(comment=''),
+                name='decision_reason_required',
+            ),
+        ]
 
 
 class WorkEvent(models.Model):
@@ -165,7 +172,7 @@ class WorkEvent(models.Model):
 
     @property
     def action_label(self):
-        return {'SUBMITTED':'Отправлено на проверку', 'METADATA_EDITED':'Модератор уточнил данные работы', 'CURATOR_EDITED':'Куратор сохранил новую редакцию', 'SUBMISSION_RECALLED':'Отозвано автором в черновик', 'MODERATOR_RESET_DRAFT':'Возвращено в черновик при сбросе назначений', 'APPROVED':'Одобрено и опубликовано', 'CHANGES_REQUESTED':'Возвращено на доработку', 'REJECTED':'Отклонено', 'DIRECT_PUBLISHED':'Прямая публикация куратора', 'WITHDRAWN':'Снято с публикации', 'WITHDRAWAL_DENIED':'Запрос на снятие отклонён', 'RESTORED':'Публикация восстановлена', 'REVIEW_RESTORED':'Восстановлена копия текста с замечаниями'}.get(self.action, self.action)
+        return {'SUBMITTED':'Отправлено на проверку', 'METADATA_EDITED':'Модератор уточнил данные работы', 'CURATOR_EDITED':'Куратор сохранил новую редакцию', 'SUBMISSION_RECALLED':'Отозвано автором в черновик', 'MODERATOR_RESET_DRAFT':'Возвращено в черновик при сбросе назначений', 'APPROVED':'Одобрено и опубликовано', 'APPROVED_PENDING_TOPIC':'Одобрено в ожидании темы', 'PUBLISHED_AFTER_TOPIC':'Опубликовано после назначения темы', 'CHANGES_REQUESTED':'Возвращено на доработку', 'REJECTED':'Отклонено', 'DIRECT_PUBLISHED':'Прямая публикация куратора', 'WITHDRAWN':'Снято с публикации', 'WITHDRAWAL_DENIED':'Запрос на снятие отклонён', 'RESTORED':'Публикация восстановлена', 'REVIEW_RESTORED':'Восстановлена копия текста с замечаниями'}.get(self.action, self.action)
 
 
 class WithdrawalRequest(models.Model):

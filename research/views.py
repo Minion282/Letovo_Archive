@@ -5,13 +5,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from archive.models import ArchiveSettings
-from .access import private_works, can_edit, approved_moderator, can_moderate, can_delete, can_request_withdrawal
-from .forms import SubmitForm, DecisionForm, VisibilityForm, DeleteWorkForm
+from .access import private_works, can_edit, approved_moderator, can_moderate, can_delete, can_publish_approved, can_request_withdrawal
+from .forms import SubmitForm, DecisionForm, ApprovedPublicationForm, VisibilityForm, DeleteWorkForm
 from .models import Work, WorkDraft, WorkVersion, Notification, WithdrawalRequest
-from .services import submit_work, decide_work, change_visibility, recall_submission, select_current_work, unresolved_annotations_count
+from .services import submit_work, decide_work, publish_approved_work, change_visibility, recall_submission, select_current_work, unresolved_annotations_count
 
 
 def require_configured():
@@ -57,6 +58,7 @@ def detail(request, pk):
     extra_context['latest_review_changes'] = review_changes[-1] if review_changes else None
     extra_context['can_delete_work'] = can_delete(request.user, work)
     extra_context['show_publication_actions'] = show_publication_actions(request.user, work)
+    extra_context['can_finish_publication'] = work.status == Work.Status.AWAITING_TOPIC and can_publish_approved(request.user, work)
     for version in versions:
         version.review_comment_rows=comment_rows(version.decision.metadata_comments,version) if hasattr(version,'decision') else []
     extra_context['metadata_comment_rows']=comment_rows(getattr(draft,'metadata_comments',[]) if show_draft and draft else [],draft)
@@ -112,7 +114,7 @@ def decision(request, pk):
     topic_stage = request.POST.get('assign_topic') == '1' and work.division.uses_topics
     if request.method == 'POST' and form.is_valid():
         try:
-            decide_work(request.user,pk,form.cleaned_data['version_pk'],form.cleaned_data['action'],form.cleaned_data['comment'],form.cleaned_data['confirm'], annotated_body=form.cleaned_data.get('annotated_body'), annotations=form.cleaned_data.get('annotations'), review_data={name:form.cleaned_data.get('review_'+name) for name in ('title','abstract','kind','research_year','section','topic','keywords','cover_image')}, metadata_comments=form.cleaned_data.get('metadata_comments'))
+            decide_work(request.user,pk,form.cleaned_data['version_pk'],form.cleaned_data['action'],form.cleaned_data['comment'],form.cleaned_data['confirm'], annotated_body=form.cleaned_data.get('annotated_body'), annotations=form.cleaned_data.get('annotations'), review_data={name:form.cleaned_data.get('review_'+name) for name in ('title','abstract','kind','research_year','section','topic','keywords','cover_image')}, metadata_comments=form.cleaned_data.get('metadata_comments'), defer_publication=topic_stage and request.POST.get('topic_action') == 'defer')
         except ValidationError as exc:
             if not private_works(request.user).filter(pk=pk).exists():
                 raise Http404
@@ -124,7 +126,7 @@ def decision(request, pk):
             messages.success(request,'Решение сохранено. Автор получил уведомление.')
             return redirect('research:detail',pk=pk)
     from .document import document_widget_context
-    context = {'form':form,'work':work,'metadata':work.current_version,'is_material':work.current_version.kind=='MATERIAL','topics_url':__import__('django.urls',fromlist=['reverse']).reverse('research:topics')+'?work='+str(work.pk)}
+    context = {'form':form,'work':work,'metadata':work.current_version,'is_material':work.current_version.kind=='MATERIAL','topics_url':reverse('research:topics')+'?work='+str(work.pk)}
     if topic_stage:
         topic_field = form.fields['review_topic']
         topic_field.queryset = topic_field.queryset.filter(is_active=True, is_deleted=False)
@@ -135,6 +137,34 @@ def decision(request, pk):
     context['review_file_comments']=[form[form.comment_field_name(name)] for name in form.comment_targets if name.startswith('attachment:')]
     context.update(document_widget_context(form, work, mode='review'))
     return render(request,'research/decision.html', context)
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def finish_publication(request, pk):
+    require_configured()
+    work = get_object_or_404(private_works(request.user), pk=pk, current_version__isnull=False)
+    if not can_publish_approved(request.user, work):
+        raise Http404
+    if work.status != Work.Status.AWAITING_TOPIC:
+        return redirect('research:detail', pk=pk)
+    form = ApprovedPublicationForm(
+        request.POST if request.method == 'POST' else None, work=work,
+        initial={'version_pk': work.current_version_id},
+    )
+    if request.method == 'POST' and form.is_valid():
+        try:
+            publish_approved_work(request.user, pk, form.cleaned_data['version_pk'], form.cleaned_data.get('topic'))
+        except ValidationError as exc:
+            form_error(form, exc)
+        else:
+            messages.success(request, 'Работа опубликована.')
+            return redirect('research:detail', pk=pk)
+    topic_field = form.fields.get('topic')
+    return render(request, 'research/finish_publication.html', {
+        'form': form, 'work': work, 'metadata': work.current_version,
+        'no_topics': topic_field is not None and not topic_field.queryset.exists(),
+    })
 
 
 @login_required
