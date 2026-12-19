@@ -17,6 +17,7 @@ urlpatterns = [
     path('<uuid:pk>/',views.detail,name='detail'),
     path('<uuid:pk>/edit/',edit_views.edit,name='edit'),
     path('<uuid:pk>/delete/',views.delete,name='delete'),
+    path('<uuid:pk>/current/',views.mark_current,name='mark_current'),
     path('<uuid:pk>/submit/',views.submit,name='submit'),
     path('<uuid:pk>/recall/',views.recall,name='recall'),
     path('<uuid:pk>/decision/',views.decision,name='decision'),

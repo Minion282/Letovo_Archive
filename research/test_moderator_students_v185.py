@@ -1,9 +1,10 @@
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from accounts.models import Membership, User
 from archive.models import ArchiveSettings, Division, Section, Topic
 from research.models import Work, WorkDraft, WorkVersion
+from research.test_document import text_document
 
 
 class AssignedStudentsDirectoryTests(TestCase):
@@ -61,11 +62,11 @@ class AssignedStudentsDirectoryTests(TestCase):
         self.assertEqual(len(first.context['page_obj']),40);self.assertEqual(len(second.context['page_obj']),1)
         self.assertContains(first,'Следующая');self.assertContains(second,'Предыдущая')
 
-    def test_table_uses_request_until_work_exists_and_shows_only_local_work_metadata(self):
+    def test_table_uses_request_until_student_selects_work(self):
         Membership.objects.filter(user=self.empty_student, division=self.division).update(
             moderator_request_title='План из заявки', moderator_request_abstract='Закрытая аннотация заявки',
         )
-        foreign_work = Work.objects.create(owner=self.empty_student, division=self.second)
+        foreign_work = Work.objects.create(owner=self.empty_student, division=self.second, is_current_for_student=True)
         WorkDraft.objects.create(work=foreign_work, title='Чужой раздел')
         reserved = Work.objects.create(owner=self.empty_student, division=self.division, draft_revision=1)
         WorkDraft.objects.create(work=reserved, research_year=timezone.localdate().year)
@@ -78,6 +79,13 @@ class AssignedStudentsDirectoryTests(TestCase):
 
         work = Work.objects.create(owner=self.empty_student, division=self.division)
         WorkDraft.objects.create(work=work, title='Актуальный черновик', abstract='Приватная аннотация черновика')
+        self.assertContains(self.client.get(self.url), 'План из заявки')
+        author = Client()
+        author.force_login(self.empty_student)
+        self.assertRedirects(
+            author.post(reverse('research:mark_current', args=[work.pk])),
+            reverse('research:index'), fetch_redirect_response=False,
+        )
         Work.objects.filter(pk=reserved.pk).update(updated_at=timezone.now())
         response = self.client.get(self.url)
         self.assertContains(response, 'Актуальный черновик')
@@ -85,11 +93,53 @@ class AssignedStudentsDirectoryTests(TestCase):
         self.assertNotContains(response, 'План из заявки')
         self.assertNotContains(response, 'Приватная аннотация черновика')
         self.assertNotContains(response, reverse('research:detail', args=[work.pk]))
+        foreign_work.refresh_from_db()
+        self.assertTrue(foreign_work.is_current_for_student)
+
+        self.assertEqual(author.post(reverse('research:delete', args=[work.pk]), {
+            'expected_status': Work.Status.DRAFT, 'expected_revision': work.draft_revision, 'confirm': 'on',
+        }).status_code, 302)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'План из заявки')
+        self.assertContains(response, 'Пока нет работы')
+
+    def test_only_the_owner_can_set_current_work_and_switch_on_submission(self):
+        category = Section.objects.create(division=self.division, name='История', description='Описание')
+        first = Work.objects.create(owner=self.empty_student, division=self.division, is_current_for_student=True)
+        WorkDraft.objects.create(work=first, title='Первая работа')
+        second = Work.objects.create(owner=self.empty_student, division=self.division)
+        WorkDraft.objects.create(
+            work=second, title='Вторая работа', abstract='Аннотация', keywords='история',
+            research_year=timezone.localdate().year, section=category, body=text_document(),
+        )
+        endpoint = reverse('research:mark_current', args=[second.pk])
+        self.assertEqual(self.client.post(endpoint).status_code, 403)
+        outsider = Client()
+        outsider.force_login(self.foreign_student)
+        self.assertEqual(outsider.post(endpoint).status_code, 404)
+        author = Client()
+        author.force_login(self.empty_student)
+        self.assertEqual(author.get(endpoint).status_code, 405)
+        self.assertContains(author.get(reverse('research:index')), 'Текущая работа')
+        self.assertContains(self.client.get(self.url), 'Первая работа')
+        self.assertNotContains(self.client.get(self.url), 'Вторая работа')
+        submit_url = reverse('research:submit', args=[second.pk])
+        self.assertContains(author.get(submit_url), 'Выбираю эту работу текущей')
+        self.assertEqual(author.post(submit_url, {'expected_revision': 0}).status_code, 200)
+        self.assertTrue(Work.objects.get(pk=first.pk).is_current_for_student)
+        self.assertEqual(author.post(submit_url, {'expected_revision': 0, 'confirm': 'on'}).status_code, 302)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertFalse(first.is_current_for_student)
+        self.assertTrue(second.is_current_for_student)
+        self.assertEqual(second.status, Work.Status.PENDING_REVIEW)
+        self.assertContains(self.client.get(self.url), 'Вторая работа')
+        self.assertNotContains(self.client.get(self.url), 'Первая работа')
 
     def test_work_stages_follow_the_active_division_topic_requirement(self):
         category = Section.objects.create(division=self.division, name='История', description='Описание')
         topic = Topic.objects.create(section=category, name='Источники', description='Описание')
-        work = Work.objects.create(owner=self.empty_student, division=self.division)
+        work = Work.objects.create(owner=self.empty_student, division=self.division, is_current_for_student=True)
         version = WorkVersion.objects.create(work=work, number=1, title='Отправленное название', section=category)
         with_topic = WorkVersion.objects.create(
             work=work, number=2, title='Название с темой', section=category, topic=topic,

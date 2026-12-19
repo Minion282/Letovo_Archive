@@ -11,7 +11,7 @@ from archive.models import ArchiveSettings
 from .access import private_works, can_edit, approved_moderator, can_moderate, can_delete, can_request_withdrawal
 from .forms import SubmitForm, DecisionForm, VisibilityForm, DeleteWorkForm
 from .models import Work, WorkDraft, WorkVersion, Notification, WithdrawalRequest
-from .services import submit_work, decide_work, change_visibility, recall_submission, unresolved_annotations_count
+from .services import submit_work, decide_work, change_visibility, recall_submission, select_current_work, unresolved_annotations_count
 
 
 def require_configured():
@@ -64,6 +64,15 @@ def detail(request, pk):
 
 
 @login_required
+@require_POST
+def mark_current(request, pk):
+    require_configured()
+    select_current_work(request.user, pk)
+    messages.success(request, 'Текущая работа выбрана.')
+    return redirect('research:index')
+
+
+@login_required
 @require_http_methods(['GET','POST'])
 def submit(request, pk):
     require_configured()
@@ -74,7 +83,11 @@ def submit(request, pk):
         raise Http404
     draft = get_object_or_404(WorkDraft.objects.select_related('section','topic'),work=work)
     remaining = unresolved_annotations_count(draft)
-    form = SubmitForm(request.POST or None,initial={'expected_revision':work.draft_revision})
+    form = SubmitForm(
+        request.POST if request.method == 'POST' else None,
+        initial={'expected_revision': work.draft_revision},
+        select_current=request.user.role == 'STUDENT',
+    )
     if request.method == 'POST' and form.is_valid():
         try:
             submit_work(request.user,pk,form.cleaned_data['expected_revision'],form.cleaned_data['confirm'])

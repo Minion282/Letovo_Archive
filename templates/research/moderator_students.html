@@ -3,7 +3,7 @@
 {% block content %}
 <div class="research-dashboard">
 <nav class="breadcrumb" aria-label="Путь"><a href="{% url 'research:index' %}">Личный кабинет</a><span aria-hidden="true">/</span><span>Мои ученики</span></nav>
-<header class="page-heading"><p class="eyebrow">{{ working_division.name }}</p><h1>Мои ученики</h1><p class="lead">Все ученики, которых куратор назначил вам в этом разделе, в том числе ещё не отправившие работу.</p><p class="muted">Назначено: {{ page_obj.paginator.count }}</p></header>
+<header class="page-heading"><p class="eyebrow">{{ working_division.name }}</p><h1>Мои ученики</h1><p class="lead">Здесь показана работа, которую каждый ученик выбрал текущей в этом разделе.</p><p class="muted">Назначено: {{ page_obj.paginator.count }}</p></header>
 {% if page_obj %}
 <div class="table-wrap moderator-students-table" role="region" aria-label="Список назначенных учеников" tabindex="0">
   <table>

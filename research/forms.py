@@ -208,6 +208,13 @@ class SubmitForm(forms.Form):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput, min_value=0)
     confirm = forms.BooleanField(label='Подтверждаю, что работу, файлы и выбранное имя автора можно публиковать после проверки.')
 
+    def __init__(self, *args, select_current=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if select_current:
+            self.fields['confirm'].label = (
+                'Выбираю эту работу текущей и подтверждаю, что её текст, файлы и указанное имя автора можно публиковать после проверки.'
+            )
+
 
 class DecisionForm(forms.Form):
     review_title=forms.CharField(label='Название',max_length=255)

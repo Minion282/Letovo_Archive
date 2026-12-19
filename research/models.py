@@ -30,13 +30,23 @@ class Work(models.Model):
     published_version = models.ForeignKey('WorkVersion', on_delete=models.PROTECT, null=True, blank=True, related_name='+')
     published_at = models.DateTimeField(null=True, blank=True, db_index=True)
     draft_revision = models.PositiveIntegerField(default=0)
+    is_current_for_student = models.BooleanField('Текущая работа ученика', default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-updated_at', 'id']
         indexes = [models.Index(fields=['owner', 'status']), models.Index(fields=['status', '-published_at'])]
-        constraints = [models.CheckConstraint(condition=~Q(status='PUBLISHED') | (Q(published_version__isnull=False) & Q(published_at__isnull=False)), name='published_requires_snapshot')]
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(status='PUBLISHED') | (Q(published_version__isnull=False) & Q(published_at__isnull=False)),
+                name='published_requires_snapshot',
+            ),
+            models.UniqueConstraint(
+                fields=['owner', 'division'], condition=Q(is_current_for_student=True),
+                name='unique_student_current_work_per_division',
+            ),
+        ]
 
     @property
     def title(self):

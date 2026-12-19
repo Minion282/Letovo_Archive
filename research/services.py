@@ -111,6 +111,31 @@ def editable(work, actor):
         raise Http404
 
 
+def _mark_current_work(work):
+    # The owner's row is already locked by locked_work in both callers.
+    if not work.is_current_for_student:
+        Work.objects.filter(
+            owner_id=work.owner_id, division_id=work.division_id, is_current_for_student=True,
+        ).exclude(pk=work.pk).update(is_current_for_student=False)
+        work.is_current_for_student = True
+
+
+@transaction.atomic
+def select_current_work(actor, pk):
+    from accounts.scope import membership_for
+
+    actor = current_actor(actor)
+    if actor.role != User.Role.STUDENT:
+        raise PermissionDenied
+    work = locked_work(pk)
+    actor = current_actor(actor)
+    if work.owner_id != actor.pk or not membership_for(actor, work.division):
+        raise Http404
+    _mark_current_work(work)
+    work.save(update_fields=['is_current_for_student'])
+    return work
+
+
 @transaction.atomic
 def prepare_document(actor, token, division=None):
     """Reserve a private draft once, without requiring a separate user action.
@@ -317,6 +342,7 @@ def submit_work(actor, pk, expected_revision, confirm):
     else:
         work.status = Work.Status.PENDING_REVIEW
         action = 'SUBMITTED'
+        _mark_current_work(work)
     work.save()
     WorkEvent.objects.create(work=work, version=snapshot, actor=actor, action=action)
     return work
