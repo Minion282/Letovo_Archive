@@ -11,7 +11,6 @@ from django.utils import timezone
 
 from archive.models import ArchiveSettings, Bootstrap, Division, Section, Topic
 from research.models import Work
-from .forms import RegistrationForm
 from .models import Membership, User
 from .services import decide_application, join_division
 
@@ -35,7 +34,7 @@ def fixture(case):
 
 
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
-class PublicationPlanningTests(TestCase):
+class EnrollmentWithoutPlanningTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         fixture(cls)
@@ -51,102 +50,37 @@ class PublicationPlanningTests(TestCase):
     def register(self, data):
         return self.client.post(reverse('accounts:register', args=['student']), data)
 
-    def test_student_plan_is_saved_and_shown_only_to_curator(self):
-        self.assertEqual(self.register(self.data()).status_code,302)
-        student = User.objects.get(email='new@example.test')
-        membership = Membership.objects.get(user=student)
-        self.assertEqual((membership.planned_section_id,membership.planned_topic_id),(self.category.pk,self.topic.pk))
-        self.assertEqual(self.client.get(reverse('accounts:user_detail',args=[student.pk])).status_code,403)
-        curator = Client();curator.force_login(self.curator)
-        for path in (reverse('accounts:user_detail',args=[student.pk]),reverse('accounts:users')):
-            response=curator.get(path)
-            self.assertContains(response,'История');self.assertContains(response,'Источники')
+    def test_registration_uses_only_code_for_archive_selection(self):
+        path = reverse('accounts:register', args=['student'])
+        form = self.client.get(path).context['form']
+        self.assertNotIn('planned_section', form.fields)
+        self.assertNotIn('planned_topic', form.fields)
+        self.assertEqual(self.register(self.data(planned_section=self.foreign_category.pk)).status_code, 302)
+        member = Membership.objects.get(user__email='new@example.test')
+        self.assertEqual(member.division_id, self.first.pk)
+        self.assertIsNone(member.planned_section_id)
+        self.assertIsNone(member.planned_topic_id)
 
-    def test_plan_rejects_cross_division_closed_and_wrong_category_topic(self):
-        cases=[{'planned_section':self.foreign_category.pk,'planned_topic':self.foreign_topic.pk},{'planned_topic':self.other_topic.pk},{'planned_section':''},{'planned_topic':''}]
-        for changes in cases:
-            response=self.register(self.data(**changes))
-            self.assertEqual(response.status_code,200)
-            self.assertFalse(User.objects.filter(email='new@example.test').exists())
-        self.category.is_active=False;self.category.save(update_fields=['is_active'])
-        self.assertEqual(self.register(self.data()).status_code,200)
-        self.assertFalse(User.objects.filter(email='new@example.test').exists())
+    def test_registers_with_code_before_categories_or_topics_exist(self):
+        self.foreign_topic.delete()
+        self.foreign_category.delete()
+        self.assertEqual(self.register(self.data(archive_code='Second-Plan-743!')).status_code, 302)
 
-    def test_only_category_is_automatic_and_no_topics_mode_has_no_topic(self):
-        self.second.uses_topics=False;self.second.save(update_fields=['uses_topics'])
-        data=self.data(archive_code='Second-Plan-743!',planned_section='',planned_topic='')
-        form=RegistrationForm(data,role='STUDENT')
-        self.assertTrue(form.is_valid(),form.errors)
-        self.assertTrue(form.fields['planned_section'].widget.is_hidden)
-        self.assertTrue(form.fields['planned_topic'].widget.is_hidden)
-        self.assertEqual(self.register(data).status_code,302)
-        membership=Membership.objects.get(user__email='new@example.test')
-        self.assertEqual(membership.planned_section_id,self.foreign_category.pk)
-        self.assertIsNone(membership.planned_topic_id)
-
-    def test_disabled_topics_mode_discards_stale_posted_topic(self):
-        self.second.uses_topics = False
-        self.second.save(update_fields=['uses_topics'])
-        response = self.register(self.data(archive_code='Second-Plan-743!', planned_section='', planned_topic=self.topic.pk))
-        self.assertEqual(response.status_code, 302)
-        membership = Membership.objects.get(user__email='new@example.test')
-        self.assertEqual(membership.planned_section_id, self.foreign_category.pk)
-        self.assertIsNone(membership.planned_topic_id)
-
-    def test_no_topics_mode_discards_a_stale_topic_from_an_older_registration_page(self):
-        self.second.uses_topics = False
-        self.second.save(update_fields=['uses_topics'])
-        response = self.register(self.data(archive_code='Second-Plan-743!', planned_section=self.foreign_category.pk, planned_topic=self.topic.pk))
-        self.assertEqual(response.status_code, 302)
-        membership = Membership.objects.get(user__email='new@example.test')
-        self.assertEqual(membership.planned_section_id, self.foreign_category.pk)
-        self.assertIsNone(membership.planned_topic_id)
-
-    def test_moderator_and_empty_division_registration_do_not_require_student_plan(self):
-        data=self.data(email='mod@example.test',planned_section='',planned_topic='')
-        self.assertEqual(self.client.post(reverse('accounts:register',args=['moderator']),data).status_code,302)
-        self.assertIsNone(Membership.objects.get(user__email='mod@example.test').planned_section_id)
-        self.foreign_topic.is_active=False;self.foreign_topic.save(update_fields=['is_active'])
-        self.foreign_category.is_active=False;self.foreign_category.save(update_fields=['is_active'])
-        self.client.logout()
-        self.assertEqual(self.register(self.data(archive_code='Second-Plan-743!',planned_section='',planned_topic='')).status_code,302)
-        self.assertIsNone(Membership.objects.get(user__email='new@example.test').planned_section_id)
-
-    def test_join_validates_new_division_plan_and_preserves_first_assignment(self):
+    def test_join_by_code_preserves_existing_membership(self):
         self.register(self.data())
-        student=User.objects.get(email='new@example.test')
-        first=Membership.objects.get(user=student)
-        self.assertEqual(self.client.post(reverse('accounts:join_division'),{'archive_code':'Second-Plan-743!','planned_section':self.category.pk,'planned_topic':self.topic.pk}).status_code,200)
-        self.assertEqual(Membership.objects.filter(user=student).count(),1)
-        response=self.client.post(reverse('accounts:join_division'),{'archive_code':'Second-Plan-743!','planned_section':self.foreign_category.pk,'planned_topic':self.foreign_topic.pk})
-        self.assertEqual(response.status_code,302)
-        first.refresh_from_db();self.assertEqual(first.planned_topic_id,self.topic.pk)
-        self.assertEqual(Membership.objects.get(user=student,division=self.second).planned_topic_id,self.foreign_topic.pk)
+        student = User.objects.get(email='new@example.test')
+        first = Membership.objects.get(user=student)
+        response = self.client.post(reverse('accounts:join_division'), {'archive_code': 'Second-Plan-743!'})
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Membership.objects.filter(pk=first.pk).exists())
+        self.assertIsNone(Membership.objects.get(user=student, division=self.second).planned_topic_id)
         with self.assertRaises(ValidationError):
-            join_division(student,'Second-Plan-743!',planned_section=self.foreign_category,planned_topic=self.foreign_topic)
+            join_division(student, 'Second-Plan-743!')
 
-    def test_code_lookup_is_csrf_protected_post_only_and_no_store(self):
-        path=reverse('accounts:registration_plan')
-        self.assertEqual(self.client.get(path).status_code,405)
-        protected=Client(enforce_csrf_checks=True)
-        self.assertEqual(protected.post(path,{'archive_code':'First-Plan-913!'}).status_code,403)
-        response=self.client.post(path,{'archive_code':'First-Plan-913!'})
-        self.assertEqual(response.status_code,200)
-        self.assertIn('no-store',response['Cache-Control'])
-        self.assertEqual({item['id'] for item in response.json()['categories']},{self.category.pk,self.other_category.pk})
-        self.assertNotContains(response,'First-Plan-913!');self.assertNotContains(response,self.first.registration_code_hash)
-        self.assertFalse(any(item['id']==self.foreign_topic.pk for item in response.json()['topics']))
-        self.assertEqual(self.client.post(path,{'archive_code':'invalid'}).status_code,400)
-        for _ in range(28):self.client.post(path,{'archive_code':'invalid'})
-        self.assertEqual(self.client.post(path,{'archive_code':'invalid'}).status_code,429)
-
-    def test_no_js_refresh_keeps_public_fields_and_returns_choices_without_creating_user(self):
-        response=self.register(self.data(intent='refresh_plan'))
-        self.assertEqual(response.status_code,200)
+    def test_retired_refresh_button_cannot_register_a_user(self):
+        response = self.register(self.data(intent='refresh_plan'))
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(User.objects.filter(email='new@example.test').exists())
-        self.assertContains(response,'История')
-        self.assertNotContains(response,'value="'+PASSWORD+'"')
-        self.assertIn('no-store',response['Cache-Control'])
 
 
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])

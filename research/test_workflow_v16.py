@@ -32,6 +32,8 @@ class ExpandedWorkflowTests(TestCase):
         values.update(changes);return values
 
     def test_moderator_changes_all_metadata_in_one_new_snapshot(self):
+        self.division.uses_topics = True
+        self.division.save(update_fields=['uses_topics'])
         work=self.pending(with_file=True);source=work.current_version;original={name:copy.deepcopy(getattr(source,name)) for name in ('title','abstract','kind','research_year','section_id','topic_id','keywords','body','attachments')}
         category=Section.objects.create(division=self.division,name='Обществознание',description='Описание категории')
         topic=Topic.objects.create(section=category,name='Методы',description='Описание темы')
@@ -131,13 +133,15 @@ class ExpandedWorkflowTests(TestCase):
         self.assertEqual(work.versions.count(),1)
 
     def test_assigned_moderator_topics_are_scoped_to_pending_work(self):
+        self.division.uses_topics = True
+        self.division.save(update_fields=['uses_topics'])
         work=self.pending();topic=Topic.objects.create(section=self.section,name='Допустимая тема',description='Описание')
         url=reverse('research:topics')
         self.assertEqual(self.mod_client.get(url,{'section':self.section.pk}).status_code,403)
         response=self.mod_client.get(url,{'section':self.section.pk,'work':work.pk});self.assertEqual(response.status_code,200);self.assertEqual(response.json()['topics'][0]['id'],topic.pk)
         foreign=save_draft(self.other,None,{'division':self.division,'body':support.text_document()})
         self.assertEqual(self.mod_client.get(url,{'section':self.section.pk,'work':foreign.pk}).status_code,404)
-        decide_work(self.moderator,work.pk,work.current_version_id,'APPROVED',confirm=True)
+        decide_work(self.moderator,work.pk,work.current_version_id,'APPROVED',confirm=True,review_topic=topic)
         self.assertEqual(self.mod_client.get(url,{'section':self.section.pk,'work':work.pk}).status_code,404)
 
     def test_division_without_topics_clears_hidden_field_and_rejects_crafted_topic(self):
@@ -145,7 +149,8 @@ class ExpandedWorkflowTests(TestCase):
         Division.objects.filter(pk=self.division.pk).update(uses_topics=False);work.refresh_from_db()
         response=self.client.post(reverse('research:edit',args=[work.pk]),self.payload(work,topic=topic.pk))
         self.assertEqual(response.status_code,302,response.content[:1000]);work.refresh_from_db();self.assertIsNone(work.draft.topic_id)
-        with self.assertRaises(ValidationError):save_draft(self.student,work.pk,{'topic':topic},work.draft_revision)
+        save_draft(self.student,work.pk,{'topic':topic},work.draft_revision)
+        self.assertIsNone(WorkDraft.objects.get(work=work).topic_id)
         self.assertEqual(self.client.get(reverse('research:topics'),{'section':self.section.pk,'work':work.pk}).json()['topics'],[])
 
     def test_visibility_forms_and_withdrawn_tabs_have_distinct_semantics(self):

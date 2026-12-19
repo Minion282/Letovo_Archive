@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Сброс назначений модераторов{% endblock %}
+{% block content %}
+<div class="account-page account-flow-page">
+  <div class="narrow">
+    <a class="back-link" href="{% url 'accounts:users' %}">Пользователи и заявки</a>
+    <header class="page-heading">
+      <h1>Сбросить всех модераторов</h1>
+      <p class="muted">Действие применяется к одному разделу. Назначения снимутся, работы на проверке вернутся в черновики, а ученикам потребуется подать новые заявки.</p>
+    </header>
+    <form method="post" class="form card account-danger-zone">
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <button class="button danger" type="submit">Сбросить назначения</button>
+        <a class="button secondary" href="{% url 'accounts:users' %}">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

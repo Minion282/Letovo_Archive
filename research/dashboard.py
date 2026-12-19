@@ -10,7 +10,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_safe
 
 from archive.models import ArchiveSettings, Division
-from accounts.scope import get_active_division, assigned_moderator_for, accessible_divisions
+from accounts.scope import get_active_division, assigned_moderator_for, accessible_divisions, membership_for, pending_moderator_requests
 from .access import approved_moderator, private_works
 from .models import Work, WorkDraft, WithdrawalRequest
 from .likes import with_likes, order_by_likes, selected_like_sort
@@ -97,7 +97,6 @@ def index(request):
     if role != 'CURATOR' and division is None:
         return redirect('accounts:choose_division')
     if role == 'MODERATOR' and not approved_moderator(request.user, division):
-        from accounts.scope import membership_for
         return render(request, 'accounts/application_status.html', {'active_division': division, 'membership': membership_for(request.user, division), 'available_division_count': accessible_divisions(request.user).count()})
     if role not in ROLE_TABS:
         raise Http404
@@ -119,7 +118,7 @@ def index(request):
         memberships = Membership.objects.filter(division__is_deleted=False, division__is_active=True)
         people = {
             'applications': memberships.filter(user__role='MODERATOR', moderator_status='PENDING').count(),
-            'unassigned': memberships.filter(user__role='STUDENT', assigned_moderator__isnull=True).count(),
+            'unassigned': pending_moderator_requests().order_by().values('user_id').distinct().count(),
         }
         works = queryset.aggregate(total=Count('pk'), published=Count('pk', filter=Q(status='PUBLISHED')))
         overview = {**people, **works}
@@ -159,5 +158,6 @@ def index(request):
         'working_division': division, 'selected_division': selected_division,
         'division_options': Division.objects.all() if role == 'CURATOR' else (),
         'assigned_moderator': assigned_moderator_for(request.user, division) if role == 'STUDENT' else None,
+        'student_membership': membership_for(request.user, division) if role == 'STUDENT' else None,
         'like_sort': like_sort,
     })

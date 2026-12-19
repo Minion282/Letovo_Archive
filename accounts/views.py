@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from django.http import Http404, JsonResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -15,10 +15,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_http_methods, require_safe
-from .forms import ApplicationDecisionForm, AssignmentForm, ChooseDivisionForm, ConnectArchiveForm, CuratorRegistrationForm, JoinDivisionForm, LoginForm, ProfileForm, ReaderRegistrationForm, RegistrationForm
+from .forms import ApplicationDecisionForm, AssignmentForm, ChooseDivisionForm, ConnectArchiveForm, CuratorRegistrationForm, JoinDivisionForm, LoginForm, ModeratorRequestForm, ProfileForm, ReaderRegistrationForm, RegistrationForm, ResetModeratorsForm
 from .models import Membership, User
-from .services import assign_moderator, connect_archive, decide_application, find_registration_division, join_division as join_division_service, require_curator, toggle_user_active, update_profile, validate_publication_plan
-from .scope import accessible_divisions, get_active_division, membership_for
+from .services import assign_moderator, connect_archive, decide_application, find_registration_division, join_division as join_division_service, request_moderator, require_curator, reset_moderators, toggle_user_active, update_profile
+from .scope import accessible_divisions, get_active_division, membership_for, pending_moderator_requests
 
 
 class AccountLoginView(LoginView):
@@ -121,27 +121,17 @@ def register(request, role):
     roles = {'student': User.Role.STUDENT, 'moderator': User.Role.MODERATOR}
     if role not in roles:
         raise Http404
-    preparing = request.method == 'POST' and request.POST.get('intent') == 'refresh_plan'
-    planning_error = ''
-    division = None
-    if preparing:
-        try:
-            division = find_registration_division(request.POST.get('archive_code', '')[:200])
-        except ValidationError as error:
-            planning_error = ' '.join(error.messages)
-        initial = {name: request.POST.get(name, '') for name in ('archive_code', 'full_name', 'email', 'school_class', 'planned_section', 'planned_topic')}
-        form = RegistrationForm(initial=initial, role=roles[role], division=division)
-    else:
-        form = RegistrationForm(request.POST or None, role=roles[role])
-    if request.method == 'POST' and not preparing and form.is_valid():
+    if request.method == 'POST' and request.POST.get('intent') == 'refresh_plan':
+        return redirect(request.path)
+    form = RegistrationForm(request.POST or None, role=roles[role])
+    if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():
                 division = find_registration_division(form.cleaned_data['archive_code'], lock=True)
-                section, topic = validate_publication_plan(division, form.cleaned_data.get('planned_section'), form.cleaned_data.get('planned_topic'), required=roles[role] == User.Role.STUDENT, lock=True)
                 user = form.save()
-                Membership.objects.create(user=user, division=division, planned_section=section, planned_topic=topic)
+                Membership.objects.create(user=user, division=division)
         except ValidationError as error:
-            _plan_form_error(form, error)
+            _enrollment_form_error(form, error)
         except IntegrityError:
             form.add_error('email', 'Учётная запись с такой электронной почтой уже существует.')
         else:
@@ -149,7 +139,7 @@ def register(request, role):
             request.session['active_division_id'] = division.pk
             messages.success(request, 'Учётная запись создана.' if role == 'student' else 'Заявка на права модератора в выбранном разделе отправлена куратору.')
             return redirect('accounts:dashboard')
-    return render(request, 'accounts/register.html', {'form': form, 'heading': 'Регистрация ученика' if role == 'student' else 'Заявка модератора', 'planning_error': planning_error, 'is_student': roles[role] == User.Role.STUDENT})
+    return render(request, 'accounts/register.html', {'form': form, 'heading': 'Регистрация ученика' if role == 'student' else 'Заявка модератора', 'is_student': roles[role] == User.Role.STUDENT})
 
 
 def _register_reader(request):
@@ -191,22 +181,14 @@ def connect(request, role):
     if role not in roles:
         raise Http404
     selected_role = roles[role]
-    preparing = request.method == 'POST' and request.POST.get('intent') == 'refresh_plan'
-    planning_error = ''
-    division = None
-    if preparing:
+    if request.method == 'POST' and request.POST.get('intent') == 'refresh_plan':
+        return redirect(request.path)
+    form = ConnectArchiveForm(request.POST or None, role=selected_role)
+    if request.method == 'POST' and form.is_valid():
         try:
-            division = find_registration_division(request.POST.get('archive_code', '')[:200])
+            user, membership = connect_archive(request.user, selected_role, form.cleaned_data['archive_code'], school_class=form.cleaned_data.get('school_class', ''))
         except ValidationError as error:
-            planning_error = ' '.join(error.messages)
-        form = ConnectArchiveForm(initial={name: request.POST.get(name, '') for name in ('archive_code', 'planned_section', 'planned_topic', 'school_class')}, role=selected_role, division=division)
-    else:
-        form = ConnectArchiveForm(request.POST or None, role=selected_role)
-    if request.method == 'POST' and not preparing and form.is_valid():
-        try:
-            user, membership = connect_archive(request.user, selected_role, form.cleaned_data['archive_code'], school_class=form.cleaned_data.get('school_class', ''), planned_section=form.cleaned_data.get('planned_section'), planned_topic=form.cleaned_data.get('planned_topic'))
-        except ValidationError as error:
-            _plan_form_error(form, error)
+            _enrollment_form_error(form, error)
         except IntegrityError:
             form.add_error(None, 'Подключение уже выполнено. Обновите страницу.')
         else:
@@ -214,7 +196,7 @@ def connect(request, role):
             request.session['active_division_id'] = membership.division_id
             messages.success(request, 'Вы подключились к разделу как ученик.' if selected_role == User.Role.STUDENT else 'Заявка модератора отправлена куратору. Лайки доступны, пока заявка рассматривается.')
             return redirect('accounts:dashboard')
-    return render(request, 'accounts/connect.html', {'form': form, 'is_student': selected_role == User.Role.STUDENT, 'planning_error': planning_error})
+    return render(request, 'accounts/connect.html', {'form': form, 'is_student': selected_role == User.Role.STUDENT})
 
 
 @login_required
@@ -237,10 +219,52 @@ def dashboard(request):
 
 
 @login_required
+@require_http_methods(['GET', 'POST'])
+def moderator_request(request, division_id):
+    if request.user.role != User.Role.STUDENT:
+        raise PermissionDenied
+    membership = membership_for(request.user, division_id)
+    if membership is None:
+        raise Http404
+    if membership.assigned_moderator_id:
+        messages.info(request, 'В этом разделе вам уже назначен модератор.')
+        return redirect('research:index')
+    form = ModeratorRequestForm(
+        request.POST if request.method == 'POST' else None,
+        initial={'title': membership.moderator_request_title, 'abstract': membership.moderator_request_abstract},
+    )
+    if request.method == 'POST' and form.is_valid():
+        try:
+            request_moderator(request.user, division_id, **form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, 'Куратор получил заявку на назначение модератора.')
+            return redirect('research:index')
+    return render(request, 'accounts/moderator_request.html', {'form': form, 'membership': membership})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def moderator_reset(request):
+    require_curator(request.user)
+    form = ResetModeratorsForm(request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            removed, returned = reset_moderators(request.user, form.cleaned_data['division'].pk)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, f'Сброс выполнен в разделе «{form.cleaned_data["division"].name}». Снято назначений — {removed}. Возвращено в черновики — {returned}.')
+            return redirect('accounts:users')
+    return render(request, 'accounts/moderator_reset.html', {'form': form})
+
+
+@login_required
 @require_safe
 def users(request):
     require_curator(request.user)
-    queryset = User.objects.prefetch_related('memberships__division', 'memberships__assigned_moderator', 'memberships__planned_section', 'memberships__planned_topic')
+    queryset = User.objects.prefetch_related('memberships__division', 'memberships__assigned_moderator')
     query = request.GET.get('q', '').strip()[:120]
     valid_views = ('all', 'students', 'moderators', 'readers', 'pending', 'unassigned', 'inactive')
     selected_view = request.GET.get('view', '')
@@ -262,7 +286,7 @@ def users(request):
         if legacy_status == 'pending':
             queryset = queryset.filter(role=User.Role.MODERATOR, memberships__moderator_status=User.ModeratorStatus.PENDING, memberships__division__is_deleted=False, memberships__division__is_active=True)
         elif legacy_status == 'unassigned':
-            queryset = queryset.filter(role=User.Role.STUDENT, memberships__assigned_moderator__isnull=True, memberships__division__is_deleted=False, memberships__division__is_active=True)
+            queryset = queryset.filter(pk__in=pending_moderator_requests().order_by().values('user_id'))
         elif legacy_status == 'inactive':
             queryset = queryset.filter(is_active=False)
     elif selected_view == 'students':
@@ -274,7 +298,7 @@ def users(request):
     elif selected_view == 'pending':
         queryset = queryset.filter(role=User.Role.MODERATOR, memberships__moderator_status=User.ModeratorStatus.PENDING, memberships__division__is_deleted=False, memberships__division__is_active=True)
     elif selected_view == 'unassigned':
-        queryset = queryset.filter(role=User.Role.STUDENT, memberships__assigned_moderator__isnull=True, memberships__division__is_deleted=False, memberships__division__is_active=True)
+        queryset = queryset.filter(pk__in=pending_moderator_requests().order_by().values('user_id'))
     elif selected_view == 'inactive':
         queryset = queryset.filter(is_active=False)
     page = Paginator(queryset.distinct(), 20).get_page(request.GET.get('page'))
@@ -285,6 +309,7 @@ def users(request):
     return render(request, 'accounts/users.html', {
         'page_obj': page, 'query': query, 'selected_view': selected_view, 'user_views': views,
         'pending_count': Membership.objects.filter(user__role=User.Role.MODERATOR, moderator_status=User.ModeratorStatus.PENDING, division__is_deleted=False, division__is_active=True).count(),
+        'unassigned_count': pending_moderator_requests().order_by().values('user_id').distinct().count(),
         'query_string': urlencode(pagination_params),
     })
 
@@ -294,9 +319,14 @@ def users(request):
 def user_detail(request, pk):
     require_curator(request.user)
     target = get_object_or_404(User, pk=pk)
-    memberships = list(target.memberships.select_related('division', 'assigned_moderator', 'application_decided_by', 'planned_section', 'planned_topic'))
+    memberships = list(target.memberships.select_related('division', 'assigned_moderator', 'application_decided_by'))
     for membership in memberships:
-        membership.assignment_form = AssignmentForm(auto_id=f'id_assignment_{membership.pk}_%s', division=membership.division, initial={'division_id': membership.division_id, 'moderator': membership.assigned_moderator_id})
+        if target.role == User.Role.STUDENT:
+            membership.assignment_form = AssignmentForm(auto_id=f'id_assignment_{membership.pk}_%s', membership=membership, initial={'division_id': membership.division_id, 'moderator': membership.assigned_moderator_id})
+            membership.assignment_previews = list(membership.assignment_form.work_previews())
+            membership.can_assign = target.is_active and (
+                bool(membership.moderator_request_title) or bool(membership.assigned_moderator_id and membership.assignment_previews)
+            )
         membership.application_form = ApplicationDecisionForm(auto_id=f'id_application_{membership.pk}_%s', initial={'division_id': membership.division_id})
         membership.assignment_history = list(target.assignment_events.filter(division=membership.division).select_related('moderator', 'previous_moderator', 'actor')[:20])
         membership.assigned_students = Membership.objects.filter(division=membership.division, assigned_moderator=target, user__role=User.Role.STUDENT).select_related('user')
@@ -353,16 +383,17 @@ def assignment(request, pk):
     require_curator(request.user)
     target = get_object_or_404(User, pk=pk, role=User.Role.STUDENT)
     membership = _requested_membership(target, request.POST)
-    form = AssignmentForm(request.POST, division=membership.division)
+    form = AssignmentForm(request.POST, membership=membership)
     if form.is_valid():
         try:
-            assign_moderator(request.user, pk, form.cleaned_data['moderator'].pk, division_id=membership.division_id)
+            work = form.cleaned_data['work']
+            assign_moderator(request.user, pk, form.cleaned_data['moderator'].pk, division_id=membership.division_id, work_id=work.pk if work else None)
         except (ValidationError, User.DoesNotExist) as error:
-            messages.error(request, ' '.join(error.messages) if isinstance(error, ValidationError) else 'Модератор недоступен.')
+            messages.error(request, ' '.join(error.messages) if isinstance(error, ValidationError) else 'Ученик или модератор недоступен.')
         else:
             messages.success(request, 'Назначение в разделе сохранено. Доступ к отправленным работам обновлён.')
     else:
-        messages.error(request, 'Выберите активного модератора, одобренного в этом разделе.')
+        messages.error(request, 'Выберите активного модератора этого раздела и проверьте данные заявки или работы.')
     return redirect('accounts:user_detail', pk=pk)
 
 
@@ -443,71 +474,27 @@ def join_division(request):
         raise Http404
     if request.user.role not in (User.Role.STUDENT, User.Role.MODERATOR):
         raise PermissionDenied
-    preparing = request.method == 'POST' and request.POST.get('intent') == 'refresh_plan'
-    planning_error = ''
-    division = None
-    if preparing:
+    if request.method == 'POST' and request.POST.get('intent') == 'refresh_plan':
+        return redirect(request.path)
+    form = JoinDivisionForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
         try:
-            division = find_registration_division(request.POST.get('archive_code', '')[:200])
+            membership = join_division_service(request.user, form.cleaned_data['archive_code'])
         except ValidationError as error:
-            planning_error = ' '.join(error.messages)
-        form = JoinDivisionForm(initial={name: request.POST.get(name, '') for name in ('archive_code', 'planned_section', 'planned_topic')}, user=request.user, division=division)
-    else:
-        form = JoinDivisionForm(request.POST or None, user=request.user)
-    if request.method == 'POST' and not preparing and form.is_valid():
-        try:
-            membership = join_division_service(request.user, form.cleaned_data['archive_code'], planned_section=form.cleaned_data.get('planned_section'), planned_topic=form.cleaned_data.get('planned_topic'))
-        except ValidationError as error:
-            _plan_form_error(form, error)
+            _enrollment_form_error(form, error)
         except IntegrityError:
             form.add_error('archive_code', 'Вы уже состоите в этом разделе.')
         else:
             request.session['active_division_id'] = membership.division_id
             messages.success(request, 'Вы присоединились к разделу.' if request.user.role == User.Role.STUDENT else 'Заявка модератора в этом разделе отправлена куратору.')
             return redirect('accounts:dashboard')
-    return render(request, 'accounts/join_division.html', {'form': form, 'planning_error': planning_error, 'is_student': request.user.role == User.Role.STUDENT})
+    return render(request, 'accounts/join_division.html', {'form': form, 'is_student': request.user.role == User.Role.STUDENT})
 
 
-def _plan_form_error(form, error):
+def _enrollment_form_error(form, error):
     if hasattr(error, 'message_dict'):
         for name, errors in error.message_dict.items():
             for message in errors:
                 form.add_error(name if name in form.fields else None, message)
     else:
         form.add_error('archive_code', error)
-
-
-@sensitive_post_parameters('archive_code')
-@require_POST
-def registration_plan(request):
-    """Return only public taxonomy after validating the supplied enrollment code."""
-    from django.core.cache import cache
-    from django.utils.crypto import salted_hmac
-    from archive.models import Section, Topic
-    key = 'registration-plan:' + salted_hmac('registration-plan-limit', request.META.get('REMOTE_ADDR', 'unknown')).hexdigest()
-    if cache.add(key, 1, timeout=60):
-        count = 1
-    else:
-        try:
-            count = cache.incr(key)
-        except ValueError:
-            cache.set(key, 1, timeout=60)
-            count = 1
-    if count > 30:
-        response = JsonResponse({'error': 'Слишком много проверок кода. Подождите минуту.'}, status=429)
-        response['Retry-After'] = '60'
-    else:
-        code = request.POST.get('archive_code', '')
-        try:
-            if not isinstance(code, str) or len(code) > 200:
-                raise ValidationError('Код раздела недействителен или регистрация приостановлена.')
-            division = find_registration_division(code)
-        except ValidationError as error:
-            response = JsonResponse({'error': ' '.join(error.messages)}, status=400)
-        else:
-            sections = list(Section.objects.filter(division=division, is_active=True, is_deleted=False).values('id', 'name'))
-            topics = list(Topic.objects.filter(section_id__in=[item['id'] for item in sections], is_active=True, is_deleted=False).values('id', 'name', 'section_id')) if division.uses_topics else []
-            response = JsonResponse({'categories': sections, 'topics': topics, 'uses_topics': division.uses_topics})
-    response['Cache-Control'] = 'private, no-store, max-age=0'
-    response['X-Content-Type-Options'] = 'nosniff'
-    return response

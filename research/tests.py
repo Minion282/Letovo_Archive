@@ -25,6 +25,8 @@ class ResearchHttpTests(TestCase):
         cls.stranger = User.objects.create_user('stranger@example.test','ResearchDemo7!42',full_name='Другой Ученик',role='STUDENT',school_class='Year 12')
         ArchiveSettings.objects.create(name='Тестовый архив',description='Вымышленные материалы',organization='Тестовая школа',about='Локальный архив',registration_code_hash='unused')
         cls.division = division_fixture()
+        cls.division.uses_topics = False
+        cls.division.save(update_fields=['uses_topics'])
         cls.section = Section.objects.create(description='Описание категории для тестов.', name='История')
         cls.topic = Topic.objects.create(description='Описание темы для тестов.', section=cls.section,name='История города')
         cls.second_section = Section.objects.create(description='Описание категории для тестов.', name='Общество')
@@ -101,15 +103,16 @@ class ResearchHttpTests(TestCase):
         notification.refresh_from_db()
         self.assertIsNotNone(notification.read_at)
 
-    def test_submission_without_assignment_keeps_draft_file(self):
+    def test_submission_without_assignment_preserves_file_and_waits_for_moderator(self):
         self.client.force_login(self.stranger)
         work = self.create_draft('docx')
         original = work.draft.main_file.name
         response = self.client.post(reverse('research:submit',args=[work.pk]),{'expected_revision':work.draft_revision,'confirm':'on'})
-        self.assertContains(response,'Модератор ещё не назначен')
+        self.assertEqual(response.status_code, 302)
         work.refresh_from_db()
-        self.assertEqual(work.status,'DRAFT')
-        self.assertEqual(work.versions.count(),0)
+        self.assertEqual(work.status, 'PENDING_REVIEW')
+        self.assertEqual(work.versions.count(), 1)
+        self.assertEqual(work.current_version.main_file.name, original)
         self.assertEqual(work.draft.main_file.name,original)
         self.assertTrue(work.draft.main_file.storage.exists(original))
 
@@ -121,9 +124,11 @@ class ResearchHttpTests(TestCase):
         self.assertEqual(response.status_code,200)
         self.assertEqual(WorkDraft.objects.get(work=work).main_file.name,original)
         payload.pop('main_file')
+        self.second_section.is_active = False
+        self.second_section.save(update_fields=['is_active'])
         payload['section'] = self.second_section.pk
         response = self.client.post(reverse('research:edit',args=[work.pk]),payload)
-        self.assertContains(response,'Тема должна принадлежать')
+        self.assertIn('section', response.context['form'].errors)
         self.assertEqual(WorkVersion.objects.count(),0)
 
     def test_access_roles_private_drafts_old_versions_and_forged_decision(self):

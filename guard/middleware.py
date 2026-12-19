@@ -27,7 +27,7 @@ class AuthThrottleMiddleware:
 
     def __call__(self, request):
         enabled = getattr(settings, 'AUTH_THROTTLE_ENABLED', True)
-        guarded = request.path.startswith(('/accounts/login/', '/accounts/setup/', '/accounts/register/', '/accounts/registration-plan/', '/accounts/divisions/join/'))
+        guarded = request.path.startswith(('/accounts/login/', '/accounts/setup/', '/accounts/register/', '/accounts/connect/', '/accounts/divisions/join/'))
         if enabled and guarded and request.method == 'POST':
             seconds = settings.AUTH_THROTTLE_WINDOW
             now = int(time.time())

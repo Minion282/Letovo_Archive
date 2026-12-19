@@ -21,12 +21,16 @@ class MetadataAndCompletionTests(TestCase):
     setUp = support.DocumentWorkflowTests.setUp
 
     def pending(self, attachment=False):
+        self.division.uses_topics = True
+        self.division.save(update_fields=['uses_topics'])
         self.topic_a = Topic.objects.create(section=self.section,name='Исходная тема',description='Описание')
         self.topic_b = Topic.objects.create(section=self.section,name='Уточнённая тема',description='Описание')
         data = {'division':self.division,'title':'Исходное название автора','abstract':'Неизменяемая аннотация','research_year':2003,'kind':'RESEARCH','section':self.section,'topic':self.topic_a,'keywords':'история','public_author':'','body':support.text_document('Авторский текст для проверки'),'annotations':[]}
         if attachment:
             data['main_file'] = SimpleUploadedFile('Исследование.PDF',document_bytes('pdf'))
         work = save_draft(self.student,None,data)
+        # A previous moderator may have classified an existing draft.
+        WorkDraft.objects.filter(work=work).update(topic=self.topic_a)
         submit_work(self.student,work.pk,work.draft_revision,True)
         work.refresh_from_db()
         return work
@@ -84,7 +88,7 @@ class MetadataAndCompletionTests(TestCase):
         with self.assertRaises(DatabaseError),transaction.atomic():
             WorkVersion.objects.filter(pk=original.pk).update(title='Обход истории')
 
-    def test_unchanged_metadata_does_not_fork_and_clear_topic_is_explicit(self):
+    def test_unchanged_metadata_does_not_fork_and_approval_requires_topic(self):
         work = self.pending()
         source = work.current_version
         response = self.mod_client.post(reverse('research:decision',args=[work.pk]),{'version_pk':source.pk,'action':'CHANGES_REQUESTED','comment':'Только общий комментарий.','confirm':'on','review_title':source.title,'review_topic':source.topic_id})
@@ -95,11 +99,12 @@ class MetadataAndCompletionTests(TestCase):
         submit_work(self.student,work.pk,work.draft_revision,True)
         work.refresh_from_db()
         response = self.mod_client.post(reverse('research:decision',args=[work.pk]),{'version_pk':work.current_version_id,'action':'APPROVED','confirm':'on','review_title':work.current_version.title,'review_topic':''})
-        self.assertEqual(response.status_code,302)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['topic_stage'])
         work.refresh_from_db()
-        self.assertIsNone(work.published_version.topic_id)
-        self.assertEqual(work.versions.count(),3)
-        self.assertEqual(WorkEvent.objects.filter(work=work,action='METADATA_EDITED').count(),1)
+        self.assertIsNone(work.published_version_id)
+        self.assertEqual(work.versions.count(), 2)
+        self.assertFalse(WorkEvent.objects.filter(work=work, action='METADATA_EDITED').exists())
 
     def test_wrong_topic_blank_title_and_wrong_role_never_append_metadata_version(self):
         work = self.pending()

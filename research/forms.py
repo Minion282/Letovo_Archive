@@ -71,7 +71,7 @@ class DraftForm(forms.ModelForm):
         self.fields['research_year'].label = 'Год работы'
         self.fields['research_year'].help_text = f'Год подготовки исследования, от 1900 до {current_year}. Дата публикации будет указана отдельно.'
         self.fields['research_year'].widget.attrs.update({'min': 1900, 'max': current_year, 'inputmode': 'numeric'})
-        if not self.instance.pk and 'research_year' not in self.initial:
+        if self.initial.get('research_year') is None:
             self.initial['research_year'] = current_year
         if self.is_bound:
             self.data = self.data.copy()
@@ -96,24 +96,21 @@ class DraftForm(forms.ModelForm):
                 self.data[year_key] = self.instance.research_year or current_year
             if self._uses_account_name():
                 self.data[self.add_prefix('public_author')] = self.account_name
-        if not self.is_bound and not self.instance.pk and self.user and self.user.role=='STUDENT':
-            from accounts.models import Membership
-            plan=Membership.objects.filter(user=self.user,division=self.division).select_related('planned_section','planned_topic').first()
-            if plan and plan.planned_section_id and plan.planned_section.is_active and not plan.planned_section.is_deleted and plan.planned_section.division_id==self.division.pk:
-                self.initial.setdefault('section',plan.planned_section_id)
-                if getattr(self.division,'uses_topics',True) and plan.planned_topic_id and plan.planned_topic.is_active and not plan.planned_topic.is_deleted and plan.planned_topic.section_id==plan.planned_section_id:
-                    self.initial.setdefault('topic',plan.planned_topic_id)
-        self.fields['section'].queryset = Section.objects.filter(division=self.division).filter(Q(is_active=True,is_deleted=False) | (Q(pk=self.instance.section_id) if self.user and self.user.role=='CURATOR' else Q(pk__isnull=True)))
+        curator = bool(self.user and self.user.role == 'CURATOR')
+        student = bool(self.user and self.user.role == 'STUDENT')
+        self.fields['section'].queryset = Section.objects.filter(division=self.division).filter(
+            (Q(is_deleted=False) | Q(pk=self.instance.section_id)) if curator else Q(is_active=True, is_deleted=False),
+        )
         section_id = self.data.get(self.add_prefix('section')) if self.is_bound else self.initial.get('section')
         try:
             section_id = int(getattr(section_id, 'pk', section_id))
         except (TypeError, ValueError, OverflowError):
             section_id = None
         if section_id and self.fields['section'].queryset.filter(pk=section_id).exists():
-            self.fields['topic'].queryset = Topic.objects.filter(section_id=section_id, section__division=self.division).filter(Q(is_active=True,is_deleted=False,section__is_active=True,section__is_deleted=False) | (Q(pk=self.instance.topic_id) if self.user and self.user.role=='CURATOR' else Q(pk__isnull=True)))
+            self.fields['topic'].queryset = Topic.objects.filter(section_id=section_id, section__division=self.division).filter(Q(is_active=True,is_deleted=False) | (Q(pk=self.instance.topic_id) if curator else Q(pk__isnull=True)))
         else:
             self.fields['topic'].queryset = Topic.objects.none()
-        if not getattr(self.division,'uses_topics',True):
+        if student or not getattr(self.division,'uses_topics',True):
             self.fields['topic'].widget=forms.HiddenInput()
             if self.is_bound:self.data[self.add_prefix('topic')]=''
             self.initial['topic']=None
@@ -123,7 +120,8 @@ class DraftForm(forms.ModelForm):
         self.fields['topic'].empty_label = 'Без темы'
         self.fields['topic'].error_messages['invalid_choice'] = 'Выберите активную тему выбранной категории или оставьте поле пустым.'
         self.fields['section'].widget.attrs['data-section-select'] = ''
-        self.fields['topic'].widget.attrs['data-topic-select'] = ''
+        if not self.fields['topic'].widget.is_hidden:
+            self.fields['topic'].widget.attrs['data-topic-select'] = ''
         if not section_id:
             self.fields['topic'].widget.attrs['disabled'] = 'disabled'
         self.fields['public_author'].widget.attrs['data-public-author'] = ''
@@ -226,7 +224,7 @@ class DecisionForm(forms.Form):
     version_pk=forms.UUIDField(widget=forms.HiddenInput)
     action=forms.ChoiceField(label='Решение',choices=ModerationDecision.Action.choices)
     comment=forms.CharField(label='Общий комментарий или причина',required=False,max_length=5000,widget=forms.Textarea(attrs={'rows':5}))
-    confirm=forms.BooleanField(label='Подтверждаю решение; при одобрении работа сразу будет опубликована')
+    confirm=forms.BooleanField(label='Подтверждаю решение по работе')
 
     def __init__(self,*args,work=None,source=None,**kwargs):
         from .review_fields import FIELD_LABELS, NEW_COMMENT_FIELDS
@@ -244,7 +242,7 @@ class DecisionForm(forms.Form):
             from .assets_models import WorkAttachment
             names={str(item.pk):item.original_name for item in WorkAttachment.objects.filter(work=work,pk__in=snapshot.attachments or [])}
             self.comment_targets.update({'attachment:'+str(identity):'Дополнительный материал: '+names.get(str(identity),'Файл') for identity in snapshot.attachments or []})
-            self.fields['review_section'].queryset=Section.objects.filter(division=work.division).filter(Q(is_active=True,is_deleted=False)|Q(pk=snapshot.section_id))
+            self.fields['review_section'].queryset=Section.objects.filter(division=work.division).filter(Q(is_deleted=False)|Q(pk=snapshot.section_id))
             data_section=self.data.get('review_section',snapshot.section_id) if self.is_bound else snapshot.section_id
             try:data_section=int(data_section)
             except (ValueError,TypeError):data_section=None
@@ -252,7 +250,7 @@ class DecisionForm(forms.Form):
             for name in ('title','abstract','kind','research_year','section','topic','keywords','cover_image'):
                 value=getattr(snapshot,name+'_id',None) if name in ('section','topic','cover_image') else getattr(snapshot,name)
                 if name=='kind' and value=='PROJECT':value='RESEARCH'
-                self.initial.setdefault('review_'+name,value)
+                self.initial.setdefault('review_'+name, value if name != 'research_year' or value is not None else timezone.localdate().year)
             if not getattr(work.division,'uses_topics',True):self.fields['review_topic'].widget=forms.HiddenInput()
         for target,label in self.comment_targets.items():
             self.fields[self.comment_field_name(target)]=forms.CharField(label='Замечание: '+label,required=False,max_length=3000,widget=forms.Textarea(attrs={'rows':2,'placeholder':'Можно оставить замечание вместо изменения поля'}))
@@ -274,6 +272,12 @@ class DecisionForm(forms.Form):
     def comment_field_name(target):return 'field_comment_'+target.replace(':','_').replace('-','_')
 
     def clean_review_keywords(self):return normalize_keywords(self.cleaned_data['review_keywords'])
+
+    def clean_review_research_year(self):
+        year = self.cleaned_data['review_research_year']
+        if year > timezone.localdate().year:
+            raise ValidationError('Год работы не может быть позже текущего.')
+        return year
 
     def clean(self):
         from uuid import uuid4

@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Membership, User
-from accounts.services import assign_moderator, decide_application
+from accounts.services import assign_moderator, decide_application, request_moderator
 from archive.models import ArchiveSettings, Bootstrap, Division, Section, Topic
 from research.models import Work, WorkDraft
 from research.services import save_draft, submit_work, decide_work
@@ -120,6 +120,7 @@ class Command(BaseCommand):
                 Membership.objects.create(user=assigned, division=division)
                 Membership.objects.create(user=student, division=division)
                 decide_application(curator, assigned.pk, User.ModeratorStatus.APPROVED, 'Вымышленный модератор одобрен только в этом подразделении для локальной демонстрации.', division_id=division.pk)
+                request_moderator(student, division.pk, title='Учебное исследование', abstract='Вымышленный пример заявки на назначение модератора.')
                 assign_moderator(curator, student.pk, assigned.pk, division_id=division.pk)
 
             def draft(owner, title, extension, section, topic, kind='RESEARCH', work=None, stage=1):
@@ -147,7 +148,7 @@ class Command(BaseCommand):
             work = decide_work(moderator, work.pk, work.current_version_id, 'CHANGES_REQUESTED', 'Уточните ограничения выборки перед публикацией.', True, annotated_body=body, annotations=notes)
             work = draft(student, MAIN_WORK_TITLE, 'pdf', social, urban, work=work, stage=3)
             work = submit_work(student, work.pk, work.draft_revision, True)
-            decide_work(moderator, work.pk, work.current_version_id, 'APPROVED', 'Демонстрационная версия проверена и разрешена к публикации.', True)
+            decide_work(moderator, work.pk, work.current_version_id, 'APPROVED', 'Демонстрационная версия проверена и разрешена к публикации.', True, review_topic=urban)
             direct = draft(curator, 'Карта памяти: как изучать историю школьного сообщества', 'pptx', history, memory, kind='PROJECT')
             submit_work(curator, direct.pk, direct.draft_revision, True)
             direct = draft(curator, 'Дневник исследования: от вопроса к аргументу', 'docx', social, urban)

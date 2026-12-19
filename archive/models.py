@@ -137,6 +137,7 @@ class Section(models.Model):
     normalized_name = models.CharField(max_length=160, editable=False)
     order = models.PositiveIntegerField('Позиция', default=None, editable=False)
     is_active = models.BooleanField('Доступна для новых работ', default=True)
+    is_hidden = models.BooleanField('Скрыть от посетителей', default=False)
     is_deleted = models.BooleanField(default=False, editable=False)
 
     class Meta:

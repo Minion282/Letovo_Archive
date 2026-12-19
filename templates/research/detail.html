@@ -15,7 +15,13 @@
 </div></div>
 {% include 'research/work_like.html' %}
 {% if editable and unresolved_annotations_count %}<div class="notice" id="remaining-review-comments" role="status">Замечания к работе: осталось {{ unresolved_annotations_count }}. <a href="{% url 'research:edit' work.pk %}">Откройте редактор и отметьте исправленные замечания выполненными</a>, чтобы отправить работу повторно.</div>{% endif %}
-{% if work.owner_id == request.user.pk and request.user.role == 'STUDENT' and not assigned_moderator %}<div class="notice"><strong>Модератор ещё не назначен.</strong> Черновик и файл сохранены. Обратитесь к куратору для назначения. {% include 'includes/curator_contact.html' %}</div>{% endif %}
+{% if work.owner_id == request.user.pk and request.user.role == 'STUDENT' and not assigned_moderator and work.division.is_active and not work.division.is_deleted %}
+<div class="notice"><strong>Модератор ещё не назначен.</strong>
+  {% if work.status == 'PENDING_REVIEW' %}Работа ожидает назначения модератора.{% endif %}
+  <a href="{% url 'accounts:moderator_request' work.division_id %}">Открыть заявку на модератора</a>
+  {% include 'includes/curator_contact.html' %}
+</div>
+{% endif %}
 {% if work.status == 'REJECTED' %}<div class="notice">Рассмотрение завершено. Причина отклонения сохранена в истории ниже. Для другой работы создайте новый черновик.</div>{% endif %}
 {% if show_draft and snapshot %}<p class="draft-version-note muted">{% if work.status == 'CHANGES_REQUESTED' %}Показаны ваши текущие правки. Модератор увидит их после повторной отправки.{% else %}Работа возвращена в черновик. История прежней отправки сохранена; новые правки модератору не видны.{% endif %}</p>{% endif %}
 <section class="card detail-section document-metadata-card" aria-label="Содержание работы">{% if metadata %}{% include 'research/metadata.html' with hide_title=True %}{% endif %}{% if show_draft and draft.main_file %}<a class="button button-secondary" href="{% url 'research:draft_download' work.pk %}">Скачать файл черновика</a>{% elif snapshot.main_file %}<a class="button button-secondary" href="{% url 'research:version_download' work.pk snapshot.pk %}">Скачать версию {{ snapshot.number }}</a>{% endif %}</section>

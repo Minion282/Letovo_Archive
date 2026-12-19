@@ -27,7 +27,9 @@
 .account-division-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:32px; align-items:start; }
 .account-action-panel,.account-plan-panel { min-width:0; }
 .account-action-panel>h3,.account-plan-panel>h3 { margin-bottom:16px; }
-.account-plan-panel { background:var(--surface-soft,var(--bg)); border:1px solid var(--line); border-radius:12px; padding:22px; }
+.account-plan-panel { background:var(--surface-soft,var(--bg)); border:1px solid var(--line); border-radius:12px; padding:22px; overflow-wrap:anywhere; }
+.account-plan-panel details + details { margin-top:12px; }
+.account-plan-panel summary { cursor:pointer; }
 .account-definition-list { display:grid; gap:20px; margin:0; }
 .account-definition-list>div { display:grid; gap:4px; }
 .account-definition-list dt { color:var(--muted); font-size:14px; font-weight:500; }

@@ -31,6 +31,8 @@ class RevisionFixture:
         self.outsider = User.objects.create_user('other@revision.test', 'RevisionPass7!', full_name='Другой ученик', role='STUDENT', school_class='11А')
         ArchiveSettings.objects.create(name='Локальный архив', description='Тесты', organization='Вымышленная школа', about='Тесты изменений')
         self.division = division_fixture()
+        self.division.uses_topics = False
+        self.division.save(update_fields=['uses_topics'])
         self.section = Section.objects.create(description='Описание категории для тестов.', name='История')
         self.client.force_login(self.student)
         self.mod_client = Client()

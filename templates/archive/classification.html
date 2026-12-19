@@ -10,7 +10,7 @@
 <section class="card taxonomy-section" id="section-{{ section.pk }}" aria-labelledby="section-heading-{{ section.pk }}">
   <div class="taxonomy-heading">
     <span class="position-number" aria-label="Позиция категории">{{ forloop.counter }}</span>
-    <div class="taxonomy-title"><h2 id="section-heading-{{ section.pk }}">{{ section.name }}</h2><p class="muted">{% if section.is_active %}Активная категория{% else %}Архивная категория{% endif %}</p></div>
+    <div class="taxonomy-title"><h2 id="section-heading-{{ section.pk }}">{{ section.name }}</h2><p class="muted">{% if section.is_active %}Открыта для учеников{% else %}Приём работ от учеников закрыт{% endif %}{% if section.is_hidden %} · Скрыта от посетителей{% endif %}</p></div>
     <div class="reorder-controls" aria-label="Порядок категории {{ section.name }}">
       <form method="post" action="{% url 'archive:section_reorder' section.pk %}">{% csrf_token %}<input type="hidden" name="expected_order" value="{{ expected_section_order }}"><button class="button secondary small" name="direction" value="up" type="submit" {% if forloop.first %}disabled{% endif %} aria-label="Переместить категорию {{ section.name }} вверх"> Вверх</button></form>
       <form method="post" action="{% url 'archive:section_reorder' section.pk %}">{% csrf_token %}<input type="hidden" name="expected_order" value="{{ expected_section_order }}"><button class="button secondary small" name="direction" value="down" type="submit" {% if forloop.last %}disabled{% endif %} aria-label="Переместить категорию {{ section.name }} вниз"> Вниз</button></form>
@@ -18,7 +18,7 @@
     </div>
   </div>
   {% if section.description %}<div class="prose section-description">{{ section.description|linebreaks }}</div>{% endif %}
-  <div class="archive-category-actions"><a class="button secondary small" href="{% url 'archive:section_edit' section.pk %}">Изменить категорию</a>{% if division.uses_topics %}<a class="button secondary small" href="{% url 'archive:bulk_topics' section.pk %}">Добавить несколько тем</a>{% endif %}<details class="archive-more-actions"><summary>Ещё</summary><div><a href="{% url 'archive:section_delete' section.pk %}">Удалить категорию</a></div></details></div>{% if division.uses_topics %}
+  <div class="archive-category-actions"><a class="button secondary small" href="{% url 'archive:section_edit' section.pk %}">Изменить категорию</a><a class="button secondary small" href="{% url 'archive:section_work_titles' section.pk %}">Получить названия всех работ в категории</a>{% if division.uses_topics %}<a class="button secondary small" href="{% url 'archive:bulk_topics' section.pk %}">Добавить несколько тем</a>{% endif %}<details class="archive-more-actions"><summary>Ещё</summary><div><a href="{% url 'archive:section_delete' section.pk %}">Удалить категорию</a></div></details></div>{% if division.uses_topics %}
   <details class="section-topics"{% if focused_section_id == section.pk %} open{% endif %}>
   <summary>Темы категории · {{ section.visible_topics|length }}</summary>
   <ol class="topic-list">

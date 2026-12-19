@@ -155,7 +155,7 @@ class WorkEvent(models.Model):
 
     @property
     def action_label(self):
-        return {'SUBMITTED':'Отправлено на проверку', 'METADATA_EDITED':'Модератор уточнил данные работы', 'CURATOR_EDITED':'Куратор сохранил новую редакцию', 'SUBMISSION_RECALLED':'Отозвано автором в черновик', 'APPROVED':'Одобрено и опубликовано', 'CHANGES_REQUESTED':'Возвращено на доработку', 'REJECTED':'Отклонено', 'DIRECT_PUBLISHED':'Прямая публикация куратора', 'WITHDRAWN':'Снято с публикации', 'WITHDRAWAL_DENIED':'Запрос на снятие отклонён', 'RESTORED':'Публикация восстановлена', 'REVIEW_RESTORED':'Восстановлена копия текста с замечаниями'}.get(self.action, self.action)
+        return {'SUBMITTED':'Отправлено на проверку', 'METADATA_EDITED':'Модератор уточнил данные работы', 'CURATOR_EDITED':'Куратор сохранил новую редакцию', 'SUBMISSION_RECALLED':'Отозвано автором в черновик', 'MODERATOR_RESET_DRAFT':'Возвращено в черновик при сбросе назначений', 'APPROVED':'Одобрено и опубликовано', 'CHANGES_REQUESTED':'Возвращено на доработку', 'REJECTED':'Отклонено', 'DIRECT_PUBLISHED':'Прямая публикация куратора', 'WITHDRAWN':'Снято с публикации', 'WITHDRAWAL_DENIED':'Запрос на снятие отклонён', 'RESTORED':'Публикация восстановлена', 'REVIEW_RESTORED':'Восстановлена копия текста с замечаниями'}.get(self.action, self.action)
 
 
 class WithdrawalRequest(models.Model):

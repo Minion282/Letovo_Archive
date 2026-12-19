@@ -129,7 +129,7 @@ class DocumentWorkflowTests(TestCase):
         self.student = User.objects.create_user('student@document.test','DocumentPass7!',full_name='Вымышленный ученик',school_class='10А')
         self.other = User.objects.create_user('other@document.test','DocumentPass7!',full_name='Другой ученик',school_class='11А')
         ArchiveSettings.objects.create(name='Архив документов',description='Локальные тесты',organization='Вымышленная школа',about='Тестовый архив')
-        self.division = Division.objects.create(name='Социальные науки',description='Описание раздела')
+        self.division = Division.objects.create(name='Социальные науки',description='Описание раздела', uses_topics=False)
         Membership.objects.create(user=self.moderator,division=self.division,moderator_status='APPROVED')
         Membership.objects.create(user=self.student,division=self.division,assigned_moderator=self.moderator)
         Membership.objects.create(user=self.other,division=self.division)

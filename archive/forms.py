@@ -111,8 +111,12 @@ class SectionForm(forms.ModelForm):
 
     class Meta:
         model = Section
-        fields = ['division', 'name', 'description', 'is_active']
+        fields = ['division', 'name', 'description', 'is_active', 'is_hidden']
         widgets = {'description': forms.Textarea(attrs={'rows': 4})}
+        help_texts = {
+            'is_active': 'Управляет приёмом новых работ от учеников.',
+            'is_hidden': 'Скрывает категорию и её публикации из открытого архива. Подготовка и проверка работ продолжаются в кабинетах.',
+        }
 
     def clean(self):
         data = super().clean()

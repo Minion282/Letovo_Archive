@@ -6,7 +6,8 @@ from django.test import Client, RequestFactory, TestCase, TransactionTestCase, o
 from django.urls import reverse
 from django.utils import timezone
 
-from archive.models import ArchiveSettings, Bootstrap, Division
+from archive.models import ArchiveSettings, Bootstrap, Division, Section
+from research.models import Work, WorkDraft
 from .models import AssignmentEvent, Membership, User
 from .scope import accessible_divisions, approved_moderator_for, assigned_moderator_for, get_active_division
 
@@ -163,22 +164,33 @@ class DivisionMembershipHTTPTests(TestCase):
         self.assertEqual(self.second_mod.moderator_status, 'APPROVED')
         self.assertEqual(self.curator_client.post(reverse('accounts:application', args=[self.moderator.pk]), {'division_id': self.third.pk, 'decision': 'APPROVED'}).status_code, 404)
 
+    def assignable_draft(self, owner, division):
+        section, _ = Section.objects.get_or_create(division=division, normalized_name='назначения', defaults={'name': 'Назначения', 'description': 'Категория для назначения'})
+        work = Work.objects.create(owner=owner, division=division)
+        WorkDraft.objects.create(work=work, title='Работа ученика', section=section)
+        return work.pk
+
     def test_assignments_are_independent_and_cross_division_moderator_post_is_rejected(self):
         url = reverse('accounts:assignment', args=[self.student.pk])
-        self.assertEqual(self.curator_client.post(url, {'division_id': self.second.pk, 'moderator': self.other_moderator.pk}).status_code, 302)
+        first_work = self.assignable_draft(self.student, self.first)
+        second_work = self.assignable_draft(self.student, self.second)
+        self.client.post(reverse('accounts:moderator_request', args=[self.second.pk]), {
+            'title': 'Работа ученика', 'abstract': 'Аннотация для подбора модератора во втором разделе',
+        })
+        self.assertEqual(self.curator_client.post(url, {'division_id': self.second.pk, 'work': second_work, 'moderator': self.other_moderator.pk}).status_code, 302)
         self.second_student.refresh_from_db()
         self.assertIsNone(self.second_student.assigned_moderator_id)
         self.assertEqual(AssignmentEvent.objects.count(), 0)
         self.curator_client.post(reverse('accounts:application', args=[self.moderator.pk]), {'division_id': self.second.pk, 'decision': 'APPROVED'})
-        self.assertEqual(self.curator_client.post(url, {'division_id': self.second.pk, 'moderator': self.moderator.pk}).status_code, 302)
-        self.assertEqual(self.curator_client.post(url, {'division_id': self.first.pk, 'moderator': self.other_moderator.pk}).status_code, 302)
+        self.assertEqual(self.curator_client.post(url, {'division_id': self.second.pk, 'work': second_work, 'moderator': self.moderator.pk}).status_code, 302)
+        self.assertEqual(self.curator_client.post(url, {'division_id': self.first.pk, 'work': first_work, 'moderator': self.other_moderator.pk}).status_code, 302)
         self.first_student.refresh_from_db()
         self.second_student.refresh_from_db()
         self.assertEqual(self.first_student.assigned_moderator_id, self.other_moderator.pk)
         self.assertEqual(self.second_student.assigned_moderator_id, self.moderator.pk)
         self.assertEqual(assigned_moderator_for(self.student, self.first), self.other_moderator)
         self.assertEqual(set(AssignmentEvent.objects.values_list('division_id', flat=True)), {self.first.pk, self.second.pk})
-        self.assertEqual(self.client.post(url, {'division_id': self.first.pk, 'moderator': self.moderator.pk}).status_code, 403)
+        self.assertEqual(self.client.post(url, {'division_id': self.first.pk, 'work': first_work, 'moderator': self.moderator.pk}).status_code, 403)
         self.assertEqual(self.curator_client.post(url, {'division_id': self.third.pk, 'moderator': self.moderator.pk}).status_code, 404)
 
     def test_global_deactivation_checks_assignments_in_every_division(self):
@@ -187,7 +199,7 @@ class DivisionMembershipHTTPTests(TestCase):
         self.moderator.refresh_from_db()
         self.assertTrue(self.moderator.is_active)
         for membership in Membership.objects.filter(assigned_moderator=self.moderator):
-            self.curator_client.post(reverse('accounts:assignment', args=[membership.user_id]), {'division_id': membership.division_id, 'moderator': self.other_moderator.pk})
+            self.curator_client.post(reverse('accounts:assignment', args=[membership.user_id]), {'division_id': membership.division_id, 'work': self.assignable_draft(membership.user, membership.division), 'moderator': self.other_moderator.pk})
         self.student.assigned_moderator = self.moderator
         self.student.save(update_fields=['assigned_moderator'])
         self.curator_client.post(reverse('accounts:toggle_active', args=[self.moderator.pk]))
@@ -216,7 +228,8 @@ class DivisionMembershipHTTPTests(TestCase):
         detail = self.curator_client.get(reverse('accounts:user_detail', args=[self.student.pk]))
         self.assertContains(detail, self.first.name)
         self.assertContains(detail, self.second.name)
-        self.assertContains(detail, 'name="division_id"', count=2)
+        self.assertContains(detail, 'Для переназначения нужна работа из открытой категории.')
+        self.assertContains(detail, 'Ученик ещё не подал заявку.')
 
     def test_join_and_switch_require_auth_csrf_and_supported_method(self):
         for name in ['accounts:choose_division', 'accounts:join_division']:

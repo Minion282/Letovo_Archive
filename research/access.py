@@ -1,6 +1,21 @@
 """Authorization always uses the membership of the work's archive division."""
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from .models import Work
+
+
+def assignment_metadata(work):
+    return work.current_version if work.status == Work.Status.PENDING_REVIEW else work.draft
+
+
+def works_for_assignment(student, division):
+    draft_statuses = (Work.Status.DRAFT, Work.Status.CHANGES_REQUESTED)
+    open_draft = Q(status__in=draft_statuses, draft__section__is_active=True,
+                   draft__section__is_deleted=False) & ~Q(draft__title='')
+    open_submission = Q(status=Work.Status.PENDING_REVIEW, current_version__section__is_active=True,
+                        current_version__section__is_deleted=False) & ~Q(current_version__title='')
+    return Work.objects.filter(owner=student, division=division).filter(open_draft | open_submission).select_related(
+        'draft__section', 'current_version__section',
+    )
 
 
 def approved_moderator(user, division=None):

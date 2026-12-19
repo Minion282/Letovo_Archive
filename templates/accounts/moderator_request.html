@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Заявка на модератора{% endblock %}
+{% block content %}
+<div class="account-page account-flow-page">
+  <div class="narrow">
+    <a class="back-link" href="{% url 'research:index' %}">Мои работы</a>
+    <header class="page-heading">
+      <p class="eyebrow">{{ membership.division.name }}</p>
+      <h1>Заявка на модератора</h1>
+      <p class="muted">Укажите название работы и кратко опишите, что вы хотите исследовать. Куратор увидит эти данные при назначении модератора.</p>
+    </header>
+    <form method="post" class="form card">
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <button class="button" type="submit">{% if membership.moderator_request_title %}Обновить заявку{% else %}Отправить заявку{% endif %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

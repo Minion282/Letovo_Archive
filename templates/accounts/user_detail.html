@@ -10,10 +10,49 @@
       <header class="account-card-heading"><div><p class="eyebrow">Раздел архива</p><h2>{{ membership.division.name }}</h2></div>{% if membership.division.is_deleted %}<span class="badge">Раздел удалён. История сохранена.</span>{% elif not membership.division.is_active %}<span class="badge">Раздел архивирован</span>{% endif %}</header>
       {% if target_user.role == 'STUDENT' %}
         <div class="account-division-grid">
-          <div class="account-action-panel"><h3>Назначение модератора</h3><p>Текущий модератор: <strong>{{ membership.assigned_moderator.full_name|default:'Не назначен' }}</strong></p>{% if membership.division.is_active and not membership.division.is_deleted %}<p class="muted">Назначение действует только в этом разделе.</p><form method="post" action="{% url 'accounts:assignment' target_user.pk %}" class="form">{% csrf_token %}{% include 'includes/form_fields.html' with form=membership.assignment_form %}<button type="submit" class="button">Сохранить назначение в разделе</button></form>{% endif %}</div>
-          <div class="account-plan-panel"><h3>План публикации</h3><dl class="account-definition-list"><div><dt>Планируемая категория</dt><dd>{{ membership.planned_section.name|default:'Не указана' }}</dd></div>{% if membership.division.uses_topics %}<div><dt>Планируемая тема</dt><dd>{{ membership.planned_topic.name|default:'Не указана' }}</dd></div>{% endif %}</dl></div>
+          <div class="account-action-panel">
+            <h3>Назначение модератора</h3>
+            <p>Текущий модератор: <strong>{{ membership.assigned_moderator.full_name|default:'Не назначен' }}</strong></p>
+            {% if membership.division.is_active and not membership.division.is_deleted %}
+              {% if membership.can_assign %}
+                <form method="post" action="{% url 'accounts:assignment' target_user.pk %}" class="form">
+                  {% csrf_token %}
+                  {{ membership.assignment_form.division_id }}
+                  {% if membership.assignment_previews %}
+                  <div class="field">{{ membership.assignment_form.work.label_tag }}{{ membership.assignment_form.work }}</div>
+                  {% endif %}
+                  <div class="field">{{ membership.assignment_form.moderator.label_tag }}{{ membership.assignment_form.moderator }}</div>
+                  <button type="submit" class="button">Сохранить назначение в разделе</button>
+                </form>
+              {% elif not target_user.is_active %}
+                <p class="muted">Учётная запись ученика неактивна.</p>
+              {% elif membership.assigned_moderator_id %}
+                <p class="muted">Для переназначения нужна работа из открытой категории.</p>
+              {% else %}
+                <p class="muted">Ученик ещё не подал заявку.</p>
+              {% endif %}
+            {% endif %}
+          </div>
+          {% if membership.moderator_request_title or membership.assignment_previews %}
+          <div class="account-plan-panel">
+            {% if membership.moderator_request_title %}
+              <h3>Данные из заявки</h3>
+              <p><strong>{{ membership.moderator_request_title }}</strong></p>
+              <p>{{ membership.moderator_request_abstract|linebreaksbr }}</p>
+            {% endif %}
+            {% if membership.assignment_previews %}
+              <h3>Работы в открытых категориях</h3>
+              {% for metadata in membership.assignment_previews %}
+                <details{% if membership.assignment_previews|length == 1 %} open{% endif %}>
+                  <summary>{{ metadata.section.name }} — {{ metadata.title }}</summary>
+                  <p>{{ metadata.abstract|default:'Аннотация пока не заполнена.'|linebreaksbr }}</p>
+                </details>
+              {% endfor %}
+            {% endif %}
+          </div>
+          {% endif %}
         </div>
-        <details class="account-history"><summary>История назначений в разделе</summary><div class="account-history-list">{% for event in membership.assignment_history %}<article><strong>{{ event.moderator.full_name }}</strong><p class="muted">{{ event.created_at|date:'d.m.Y H:i' }} · Назначил: {{ event.actor.full_name }}{% if event.previous_moderator %}<br>Ранее: {{ event.previous_moderator.full_name }}{% endif %}</p></article>{% empty %}<p class="muted">Назначений пока нет.</p>{% endfor %}</div></details>
+        <details class="account-history"><summary>История назначений в разделе</summary><div class="account-history-list">{% for event in membership.assignment_history %}<article><strong>{% if event.moderator_id %}{{ event.moderator.full_name }}{% else %}Назначение сброшено{% endif %}</strong><p class="muted">{{ event.created_at|date:'d.m.Y H:i' }} · {% if event.moderator_id %}Назначил{% else %}Сбросил{% endif %}: {{ event.actor.full_name }}{% if event.previous_moderator %}<br>Ранее: {{ event.previous_moderator.full_name }}{% endif %}</p></article>{% empty %}<p class="muted">Назначений пока нет.</p>{% endfor %}</div></details>
       {% elif target_user.role == 'MODERATOR' %}
         <div class="account-division-grid">
           <div class="account-action-panel"><h3>Заявка модератора в разделе</h3><p><span class="badge">{{ membership.get_moderator_status_display }}</span></p>

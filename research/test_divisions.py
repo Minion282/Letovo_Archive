@@ -26,7 +26,7 @@ class DivisionWorkBoundariesTests(TestCase):
         cls.mod_b = User.objects.create_user('b@scopes.test', 'ScopesPassword-27!', role='MODERATOR', full_name='Модератор Б')
         cls.student = User.objects.create_user('student@scopes.test', 'ScopesPassword-27!', full_name='Ученик', school_class='10А', assigned_moderator=cls.mod_a)
         cls.a = Division.objects.create(name='Первый источник', description='Первый раздел материалов.')
-        cls.b = Division.objects.create(name='Второй источник', description='Второй раздел материалов.')
+        cls.b = Division.objects.create(name='Второй источник', description='Второй раздел материалов.', uses_topics=False)
         cls.category_a = Section.objects.create(division=cls.a, name='История', description='Исторические исследования.')
         cls.category_b = Section.objects.create(division=cls.b, name='История', description='Другой источник исторических работ.')
         for division in (cls.a, cls.b):
@@ -80,11 +80,13 @@ class DivisionWorkBoundariesTests(TestCase):
         Membership.objects.filter(user=self.student, division=self.b).update(assigned_moderator=None)
         first = self.pending(self.a, self.category_a)
         second = self.draft(self.b, self.category_b)
-        with self.assertRaisesMessage(ValidationError, 'в этом разделе'):
-            submit_work(self.student, second.pk, second.draft_revision, True)
+        submit_work(self.student, second.pk, second.draft_revision, True)
         second.refresh_from_db()
-        self.assertEqual(second.status, 'DRAFT')
+        self.assertEqual(second.status, 'PENDING_REVIEW')
         self.assertEqual(first.status, 'PENDING_REVIEW')
+        for moderator in (self.mod_a, self.mod_b):
+            self.client.force_login(moderator)
+            self.assertEqual(self.client.get(reverse('research:decision', args=[second.pk])).status_code, 404)
 
     def test_membership_required_to_create_in_a_division(self):
         Membership.objects.filter(user=self.student, division=self.b).delete()

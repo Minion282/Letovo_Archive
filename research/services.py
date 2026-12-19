@@ -5,7 +5,7 @@ from django.http import Http404
 from django.utils import timezone
 from accounts.models import User
 from .models import Work, WorkDraft, WorkVersion, ModerationDecision, WorkEvent, Notification, WithdrawalRequest
-from .access import can_edit, approved_moderator, can_moderate, can_request_withdrawal
+from .access import can_edit, can_moderate, can_request_withdrawal
 from .validators import validate_document
 from uuid import UUID
 
@@ -44,6 +44,16 @@ def validate_classification(work, draft):
         raise ValidationError('Категория должна принадлежать разделу архива этой работы.')
     if draft.topic_id and (not draft.section_id or draft.topic.section_id != draft.section_id):
         raise ValidationError('Тема должна принадлежать выбранной категории.')
+
+
+def active_topic(metadata):
+    return bool(metadata.topic_id and metadata.topic.section_id == metadata.section_id
+                and metadata.topic.is_active and not metadata.topic.is_deleted)
+
+
+def validate_publication_topic(work, metadata):
+    if work.division.uses_topics and not active_topic(metadata):
+        raise ValidationError('Перед публикацией назначьте активную тему выбранной категории.', code='publication_topic_required')
 
 
 def correction_annotations(draft, incoming):
@@ -164,7 +174,7 @@ def save_draft(actor, pk, data, expected_revision=0, commit_curator=False):
                 actor = current_actor(actor)
                 division = selected_division(actor, data)
                 work = Work.objects.create(owner=actor, division=division)
-                draft = WorkDraft(work=work)
+                draft = WorkDraft(work=work, research_year=timezone.localdate().year)
             from .document import clean_document
             if 'metadata_comments' in data:
                 from .review_fields import correction_metadata_comments
@@ -172,8 +182,13 @@ def save_draft(actor, pk, data, expected_revision=0, commit_curator=False):
             if 'annotations' in data:
                 draft.annotations = correction_annotations(draft, data['annotations'])
             for name in METADATA_FIELDS:
-                if name not in ('main_file','original_name','mime_type','cover_image') and name in data:
+                if name not in ('main_file','original_name','mime_type','cover_image') and name in data and not (name == 'topic' and actor.role == 'STUDENT'):
                     setattr(draft, name, data[name])
+            if actor.role == 'STUDENT':
+                if draft.section_id and (draft.section.is_deleted or not draft.section.is_active):
+                    raise ValidationError('Выберите категорию, открытую для новых работ.')
+                if not work.division.uses_topics or not active_topic(draft):
+                    draft.topic = None
             draft.body = clean_document(draft.body, work=work, annotations=draft.annotations,
                                         require_comment_anchors=False)
             validate_classification(work, draft)
@@ -192,6 +207,8 @@ def save_draft(actor, pk, data, expected_revision=0, commit_curator=False):
             draft.save()
             if commit_curator and actor.role == 'CURATOR' and work.current_version_id and work.status not in (Work.Status.DRAFT, Work.Status.CHANGES_REQUESTED):
                 validate_complete(draft, allow_archived=True)
+                if work.status == Work.Status.PUBLISHED:
+                    validate_publication_topic(work, draft)
                 snapshot = WorkVersion(work=work, number=work.current_version.number+1)
                 for name in METADATA_FIELDS:
                     setattr(snapshot,name,getattr(draft,name))
@@ -220,7 +237,7 @@ def unresolved_annotations_count(draft):
     return sum(not item['resolved'] for item in clean_annotations(draft.annotations or [])) + sum(not item['resolved'] for item in clean_metadata_comments(getattr(draft,'metadata_comments',[]) or []))
 
 
-def validate_complete(draft, allow_archived=False):
+def validate_complete(draft, allow_archived=False, *, allow_closed_category=False):
     from .document import has_document_content, clean_document, ensure_document_images
     remaining = unresolved_annotations_count(draft)
     if remaining:
@@ -236,9 +253,9 @@ def validate_complete(draft, allow_archived=False):
         errors.append('Укажите ключевые слова.')
     if not allow_archived and (not draft.work.division.is_active or draft.work.division.is_deleted):
         errors.append('Раздел архива недоступен для публикаций.')
-    if not draft.section_id or (not allow_archived and (not draft.section.is_active or draft.section.is_deleted)):
+    if not draft.section_id or (not allow_archived and (draft.section.is_deleted or (not allow_closed_category and not draft.section.is_active))):
         errors.append('Выберите активную категорию.')
-    if draft.topic_id and (draft.topic.section_id != draft.section_id or (not allow_archived and (not draft.topic.is_active or draft.topic.is_deleted or not draft.topic.section.is_active or draft.topic.section.is_deleted))):
+    if draft.topic_id and (draft.topic.section_id != draft.section_id or (not allow_archived and not active_topic(draft))):
         errors.append('Выберите активную тему выбранной категории или уберите тему.')
     validate_classification(draft.work, draft)
     clean_document(draft.body, work=draft.work, annotations=draft.annotations)
@@ -275,14 +292,13 @@ def submit_work(actor, pk, expected_revision, confirm):
     if work.draft_revision != expected_revision:
         raise ValidationError('Версия черновика изменилась. Обновите страницу и повторите подтверждение.')
     draft = WorkDraft.objects.select_for_update(of=('self',)).select_related('section','topic','topic__section').get(work=work)
-    validate_complete(draft)
     direct = actor.role == 'CURATOR'
-    if not direct:
-        from accounts.models import Membership
-        membership = Membership.objects.select_for_update().filter(user=work.owner, division=work.division).first()
-        moderator = User.objects.select_for_update().filter(pk=membership.assigned_moderator_id).first() if membership else None
-        if not moderator or not approved_moderator(moderator, work.division):
-            raise ValidationError('Модератор ещё не назначен в этом разделе. Черновик сохранён; обратитесь к куратору.')
+    if not direct and draft.topic_id and (not work.division.uses_topics or not active_topic(draft)):
+        draft.topic = None
+        draft.save(update_fields=['topic'])
+    validate_complete(draft, allow_closed_category=direct)
+    if direct:
+        validate_publication_topic(work, draft)
     number = (work.current_version.number + 1) if work.current_version_id else 1
     snapshot = WorkVersion(work=work, number=number)
     for name in METADATA_FIELDS:
@@ -337,7 +353,7 @@ def reviewed_metadata_version(work, source, actor, review_title=None, review_top
     if 'section' in values:
         try: section=Section.objects.get(pk=getattr(values['section'],'pk',values['section']),division_id=work.division_id)
         except (Section.DoesNotExist,ValueError,TypeError,OverflowError):raise ValidationError('Выберите категорию этого раздела архива.')
-        if section.pk!=source.section_id and (section.is_deleted or not section.is_active):raise ValidationError('Новая категория недоступна для публикаций.')
+        if section.pk!=source.section_id and section.is_deleted:raise ValidationError('Новая категория недоступна для публикаций.')
         snapshot.section=section
     if 'topic' in values:
         identity=getattr(values['topic'],'pk',values['topic'])
@@ -413,6 +429,9 @@ def decide_work(actor, pk, version_pk, action, comment='', confirm=False, annota
         raise ValidationError('Замечания к полям доступны при возврате на доработку.')
     work.current_version = reviewed_metadata_version(work, source, actor, review_title, review_topic, review_data)
     if action=='APPROVED':
+        if not work.current_version.section_id or work.current_version.section.is_deleted:
+            raise ValidationError('Перед публикацией выберите доступную категорию.')
+        validate_publication_topic(work, work.current_version)
         if work.current_version.kind=='MATERIAL' and not work.current_version.main_file:
             raise ValidationError('Для материала требуется основной файл. Верните работу автору для загрузки файла.')
         from .assets import validate_publication_cover
@@ -510,6 +529,7 @@ def change_visibility(actor, pk, expected_status, action, reason='', confirm=Fal
             raise ValidationError('Исходный файл отсутствует. Восстановите файл из резервной копии.')
         if not work.division.is_active or work.division.is_deleted:
             raise ValidationError('Сначала восстановите доступность раздела архива.')
+        validate_publication_topic(work, work.published_version)
         from .document import ensure_document_images
         ensure_document_images(work.published_version.body, work)
         from .assets import validate_publication_cover
@@ -542,16 +562,20 @@ def recall_submission(actor, pk, expected_version, confirm):
         if work.status == Work.Status.DRAFT and WorkEvent.objects.filter(work=work, version_id=expected_version, action='SUBMISSION_RECALLED').exists():
             raise ValidationError('Работа уже отозвана в черновик. Можно продолжить редактирование.')
         raise ValidationError('Отзыв недоступен: работа уже рассмотрена или её состояние изменилось. Обновите страницу.')
+    return_submission_to_draft(work, actor, action='SUBMISSION_RECALLED')
+    return work
+
+
+def return_submission_to_draft(work, actor, *, action):
     draft, created = WorkDraft.objects.get_or_create(work=work)
-    if created:
+    if created and work.current_version_id:
         for name in METADATA_FIELDS:
             setattr(draft, name, getattr(work.current_version, name))
         draft.save()
     work.status = Work.Status.DRAFT
     work.draft_revision += 1
     work.save(update_fields=['status', 'draft_revision', 'updated_at'])
-    WorkEvent.objects.create(work=work, version=work.current_version, actor=actor, action='SUBMISSION_RECALLED')
-    return work
+    return WorkEvent.objects.create(work=work, version=work.current_version, actor=actor, action=action)
 
 
 @transaction.atomic

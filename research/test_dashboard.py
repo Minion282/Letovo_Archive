@@ -7,6 +7,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts.models import Membership
 from archive.models import ArchiveSettings, Section
 from .models import Work, WorkDraft, WorkVersion
 
@@ -126,17 +127,20 @@ class DashboardTests(TestCase):
         self.assertIn(self.withdrawn.pk, self.work_ids(response))
         self.assertEqual(response.context['overview']['total'], 8)
         self.assertEqual(response.context['overview']['published'], 1)
-        self.assertEqual(response.context['overview']['unassigned'], 1)
+        self.assertEqual(response.context['overview']['unassigned'], 0)
         self.assertContains(response, '?view=unassigned')
         self.assertContains(response, '?view=pending')
         User = get_user_model()
         User.objects.create_user('inactive-candidate@example.test', 'Dashboard-937!', full_name='Неактивный кандидат', role='MODERATOR', is_active=False)
-        User.objects.create_user('inactive-unassigned@example.test', 'Dashboard-937!', full_name='Неактивный ученик', school_class='10А', is_active=False)
+        inactive = User.objects.create_user('inactive-unassigned@example.test', 'Dashboard-937!', full_name='Неактивный ученик', school_class='10А', is_active=False)
         division_fixture()
+        Membership.objects.filter(user__in=[self.outsider, inactive]).update(
+            moderator_request_title='Работа ученика', moderator_request_abstract='Аннотация заявки',
+        )
         overview = self.client.get(reverse('research:index')).context['overview']
         pending_list = self.client.get(reverse('accounts:users'), {'view': 'pending'}).context['page_obj']
         unassigned_list = self.client.get(reverse('accounts:users'), {'view': 'unassigned'}).context['page_obj']
-        self.assertEqual((overview['applications'], overview['unassigned'], pending_list.paginator.count, unassigned_list.paginator.count), (1, 2, 1, 2))
+        self.assertEqual((overview['applications'], overview['unassigned'], pending_list.paginator.count, unassigned_list.paginator.count), (1, 1, 1, 1))
 
     def test_query_and_tab_survive_pagination_and_query_is_bounded(self):
         for number in range(13):

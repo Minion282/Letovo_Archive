@@ -55,8 +55,8 @@ class AuthenticationThrottleSecurityTests(TestCase):
             self.assertEqual(Client().post(url,{'username':'fourth@example.test','password':'wrong'},REMOTE_ADDR='192.0.2.2').status_code,200)
 
     @override_settings(AUTH_THROTTLE_IP_LIMIT=2)
-    def test_registration_plan_code_verification_uses_same_shared_ip_budget(self):
-        url=reverse('accounts:registration_plan')
+    def test_registration_attempts_use_same_shared_ip_budget(self):
+        url=reverse('accounts:register', args=['student'])
         with patch('guard.middleware.time.time',return_value=1201):
             for _ in range(2):
                 self.assertNotEqual(Client().post(url,{'registration_code':'invalid'},REMOTE_ADDR='192.0.2.3').status_code,429)

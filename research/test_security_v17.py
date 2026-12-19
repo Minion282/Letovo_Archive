@@ -117,6 +117,8 @@ class LikeRequestSecurityTests(TestCase):
             type(obj).objects.filter(pk=obj.pk).update(is_deleted=True)
             self.assertEqual(self.post_like(work, {'liked': True}).status_code, 404)
             type(obj).objects.filter(pk=obj.pk).update(is_deleted=False)
+        self.division.uses_topics = True
+        self.division.save(update_fields=['uses_topics'])
         topic = Topic.objects.create(section=self.section, name='Закрытая тема', description='Описание темы')
         # A new immutable version gives the published work a topic to close.
         work = save_draft(self.curator, work.pk, {'topic': topic}, work.draft_revision, commit_curator=True)

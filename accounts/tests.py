@@ -118,12 +118,22 @@ class AccountHTTPTests(TestCase):
         self.assertEqual(membership.moderator_status, 'APPROVED')
         pupil = User.objects.create_user('pupil@example.test', PASSWORD, full_name='Ученик', school_class='Year 12')
         pupil_membership = Membership.objects.create(user=pupil, division=self.division)
-        self.client.post(reverse('accounts:assignment', args=[pupil.pk]), {'moderator': moderator.pk})
+        student_client = Client()
+        student_client.force_login(pupil)
+        student_client.post(reverse('accounts:moderator_request', args=[self.division.pk]), {
+            'title': 'Работа ученика', 'abstract': 'Аннотация для подбора модератора',
+        })
+        from archive.models import Section
+        from research.models import Work, WorkDraft
+        category = Section.objects.create(division=self.division, name='Работы', description='Категория для назначения')
+        work = Work.objects.create(owner=pupil, division=self.division)
+        WorkDraft.objects.create(work=work, title='Работа ученика', section=category)
+        self.client.post(reverse('accounts:assignment', args=[pupil.pk]), {'moderator': moderator.pk, 'work': work.pk})
         pupil.refresh_from_db()
         pupil_membership.refresh_from_db()
         self.assertEqual(pupil_membership.assigned_moderator_id, moderator.pk)
         self.assertEqual(AssignmentEvent.objects.count(), 1)
-        self.client.post(reverse('accounts:assignment', args=[pupil.pk]), {'moderator': moderator.pk})
+        self.client.post(reverse('accounts:assignment', args=[pupil.pk]), {'moderator': moderator.pk, 'work': work.pk})
         self.assertEqual(AssignmentEvent.objects.count(), 1)
         self.client.post(reverse('accounts:toggle_active', args=[moderator.pk]))
         moderator.refresh_from_db()

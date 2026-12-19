@@ -88,7 +88,7 @@ class AssignmentEvent(models.Model):
     division = models.ForeignKey('archive.Division', null=True, blank=True, on_delete=models.PROTECT, related_name='assignment_events', verbose_name='Раздел')
     student = models.ForeignKey(User, on_delete=models.PROTECT, related_name='assignment_events')
     previous_moderator = models.ForeignKey(User, null=True, on_delete=models.PROTECT, related_name='previous_assignments')
-    moderator = models.ForeignKey(User, on_delete=models.PROTECT, related_name='new_assignments')
+    moderator = models.ForeignKey(User, null=True, on_delete=models.PROTECT, related_name='new_assignments')
     actor = models.ForeignKey(User, on_delete=models.PROTECT, related_name='made_assignments')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -100,6 +100,8 @@ class Membership(models.Model):
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name='memberships', verbose_name='Пользователь')
     division = models.ForeignKey('archive.Division', on_delete=models.PROTECT, related_name='memberships', verbose_name='Раздел')
     assigned_moderator = models.ForeignKey(User, null=True, blank=True, on_delete=models.PROTECT, related_name='division_students', verbose_name='Назначенный модератор')
+    moderator_request_title = models.CharField('Название работы в заявке', max_length=255, blank=True)
+    moderator_request_abstract = models.TextField('Аннотация работы в заявке', max_length=10000, blank=True)
     planned_section = models.ForeignKey('archive.Section', null=True, blank=True, on_delete=models.PROTECT, related_name='planned_memberships', verbose_name='Планируемая категория')
     planned_topic = models.ForeignKey('archive.Topic', null=True, blank=True, on_delete=models.PROTECT, related_name='planned_memberships', verbose_name='Планируемая тема')
     moderator_status = models.CharField('Статус заявки', max_length=12, choices=User.ModeratorStatus.choices, default=User.ModeratorStatus.PENDING)

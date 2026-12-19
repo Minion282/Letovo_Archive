@@ -39,6 +39,8 @@ class WorkflowConcurrencyTests(TransactionTestCase):
         self.student = User.objects.create_user('pupil@example.test', 'Password-872!', full_name='Вымышленный ученик', school_class='10А')
         self.outsider = User.objects.create_user('outsider@example.test', 'Password-872!', full_name='Другой ученик', school_class='11А')
         self.division = division_fixture()
+        self.division.uses_topics = False
+        self.division.save(update_fields=['uses_topics'])
         self.section = Section.objects.create(description='Исторические исследования.', name='История')
         self.student_client = Client()
         self.student_client.force_login(self.student)
@@ -48,7 +50,10 @@ class WorkflowConcurrencyTests(TransactionTestCase):
         self.new_client.force_login(self.new_moderator)
         self.outsider_client = Client()
         self.outsider_client.force_login(self.outsider)
-        self.assertEqual(self.curator_client.post(reverse('accounts:assignment', args=[self.student.pk]), {'moderator': self.old_moderator.pk}).status_code, 302)
+        self.assertEqual(self.student_client.post(reverse('accounts:moderator_request', args=[self.division.pk]), {
+            'title': 'Исследование школьной библиотеки', 'abstract': 'Описание для подбора модератора',
+        }).status_code, 302)
+        self.assertEqual(self.curator_client.post(reverse('accounts:assignment', args=[self.student.pk]), {'moderator': self.old_moderator.pk, 'work': self.draft().pk}).status_code, 302)
 
     def draft(self):
         response = self.student_client.post(reverse('research:new'), {
@@ -129,7 +134,7 @@ class WorkflowConcurrencyTests(TransactionTestCase):
                 with patch('research.services.locked_work', side_effect=signal_then_lock):
                     future = pool.submit(self.threaded_post, self.old_moderator.pk, reverse('research:decision', args=[work.pk]), self.decision_data(work))
                     self.assertTrue(reached_lock.wait(timeout=10), 'Старый запрос не дошёл до блокировки ученика.')
-                    response = self.curator_client.post(reverse('accounts:assignment', args=[self.student.pk]), {'moderator': self.new_moderator.pk})
+                    response = self.curator_client.post(reverse('accounts:assignment', args=[self.student.pk]), {'moderator': self.new_moderator.pk, 'work': work.pk})
                     self.assertEqual(response.status_code, 302)
             old_result = future.result(timeout=15)
         self.assertEqual(old_result, 404)

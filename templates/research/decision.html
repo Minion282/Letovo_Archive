@@ -6,14 +6,31 @@
 <div class="research-editor document-page research-review-page">
   <a class="back-link" href="{% url 'research:detail' work.pk %}">Работа и история</a>
   <div class="page-heading"><p class="eyebrow">Проверка человеком · Версия {{ metadata.number }}</p><h1>Проверка работы</h1><span class="badge">{{ work.get_status_display }}</span></div>
-  <p class="notice">Одобрение публикует работу. Для исправлений выберите «На доработку»: автор получит ваши замечания и предложенные правки. История сохранится.</p>
+  <p class="notice">При одобрении проверьте категорию и тему работы. Для исправлений выберите «На доработку»: автор получит ваши замечания и предложенные правки. История сохранится.</p>
   <form method="post" class="form card document-editor-form" data-research-editor data-topics-url="{{ topics_url }}">
     {% csrf_token %}{{ form.non_field_errors }}{% if form.non_field_errors %}{% include 'includes/curator_contact.html' %}{% endif %}{{ form.version_pk }}{{ form.version_pk.errors }}{{ form.metadata_comments }}{{ form.metadata_comments.errors }}
+    {% if topic_stage %}
+      <section class="card" aria-labelledby="publication-topic-heading">
+        <h2 id="publication-topic-heading">Назначьте тему для публикации</h2>
+        {% if has_topics %}
+          <p class="muted">Выберите подходящую тему. Если такой темы нет, отмените публикацию и дождитесь её добавления.</p>
+        {% else %}
+          <p class="notice">В данной категории отсутствуют подходящие темы. Публикация работы невозможна до назначения темы.</p>
+        {% endif %}
+        <div class="field">{{ form.review_topic.label_tag }}{{ form.review_topic }}{{ form.review_topic.errors }}</div>
+        <p class="helptext" data-topic-help aria-live="polite"></p>
+        <input type="hidden" name="assign_topic" value="1">
+        <div class="actions">
+          <button class="button" type="submit">Сохранить решение</button>
+          <a class="button secondary" href="{% url 'research:detail' work.pk %}">Отменить публикацию</a>
+        </div>
+      </section>
+    {% endif %}
     <section class="document-review-metadata" aria-label="Данные работы"><div class="section-heading"><h2>Данные работы</h2><p class="muted">Отредактируйте данные. Замечания доступны для названия, аннотации и дополнительных материалов.</p></div>
       {% for item in review_metadata_fields %}
-      <div class="field review-field"{% if item.field.name == 'review_topic' and not work.division.uses_topics %} hidden style="display:none"{% endif %}><div class="review-field-value">{{ item.field.label_tag }}{{ item.field }}{{ item.field.errors }}{% if item.field.help_text %}<span class="helptext">{% if item.field.name == 'review_title' %}Изменения сохранятся вместе с решением.{% else %}{{ item.field.help_text }}{% endif %}</span>{% endif %}</div>{% if item.comment %}<details class="review-field-comment"{% if item.comment.errors or item.comment.value %} open{% endif %}><summary aria-label="Добавить замечание: {{ item.field.label }}">Добавить замечание</summary><div>{{ item.comment.label_tag }}{{ item.comment }}{{ item.comment.errors }}</div></details>{% endif %}</div>
+      <div class="field review-field"{% if item.field.name == 'review_topic' and not metadata.topic_id or item.field.is_hidden %} hidden style="display:none"{% endif %}><div class="review-field-value">{{ item.field.label_tag }}{{ item.field }}{{ item.field.errors }}{% if item.field.help_text %}<span class="helptext">{% if item.field.name == 'review_title' %}Изменения сохранятся вместе с решением.{% else %}{{ item.field.help_text }}{% endif %}</span>{% endif %}</div>{% if item.comment %}<details class="review-field-comment"{% if item.comment.errors or item.comment.value %} open{% endif %}><summary aria-label="Добавить замечание: {{ item.field.label }}">Добавить замечание</summary><div>{{ item.comment.label_tag }}{{ item.comment }}{{ item.comment.errors }}</div></details>{% endif %}</div>
       {% endfor %}
-      <p class="helptext" data-topic-help>Темы выбранной категории.</p><div data-topic-refresh hidden></div>
+      {% if not topic_stage %}<p class="helptext" data-topic-help{% if not metadata.topic_id %} hidden{% endif %}>Темы выбранной категории.</p>{% endif %}<div data-topic-refresh hidden></div>
       {% include 'research/assets_cover_editor.html' %}
       {% include 'research/assets_readonly.html' %}
       {% for field in review_file_comments %}<details class="review-field-comment review-file-comment"{% if field.errors or field.value %} open{% endif %}><summary>{{ field.label }}</summary><div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div></details>{% endfor %}
@@ -24,7 +41,7 @@
       <p>{{ form.action.label_tag }}{{ form.action }}{{ form.action.errors }}</p>
       <p>{{ form.comment.label_tag }}{{ form.comment }}{{ form.comment.errors }}</p>
       <p>{{ form.confirm }}{{ form.confirm.label_tag }}{{ form.confirm.errors }}</p>
-      <button class="button" type="submit">Подтвердить решение</button>
+      {% if not topic_stage %}<button class="button" type="submit">Подтвердить решение</button>{% endif %}
     </section>
   </form>
 </div>

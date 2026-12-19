@@ -30,9 +30,10 @@
       <h2 id="research-work-classification">Категория и поиск</h2>
       <div class="field-grid">
         <div class="field">{{ form.section.label_tag }}{{ form.section }}{{ form.section.errors }}</div>
-        <div class="field"{% if not division.uses_topics %} hidden style="display:none"{% endif %}>{{ form.topic.label_tag }}{{ form.topic }}{{ form.topic.errors }}<span class="helptext" id="{{ form.topic.auto_id }}_helptext" data-topic-help aria-live="polite">{{ form.topic.help_text }}</span></div>
+        <div class="field"{% if not division.uses_topics or request.user.role == 'STUDENT' %} hidden style="display:none"{% endif %}>{{ form.topic.label_tag }}{{ form.topic }}{{ form.topic.errors }}<span class="helptext" id="{{ form.topic.auto_id }}_helptext" data-topic-help aria-live="polite">{{ form.topic.help_text }}</span></div>
       </div>
-      <div data-topic-refresh{% if not division.uses_topics %} hidden style="display:none"{% endif %}><button class="button secondary" type="submit" name="intent" value="refresh_topics" formnovalidate>Обновить темы</button><span class="helptext">Если темы не обновляются автоматически, нажмите кнопку. Если вы уже выбрали новый файл, после обновления выберите его повторно.</span></div>
+      {% if division.uses_topics and request.user.role == 'STUDENT' %}<p class="helptext">Тему назначит модератор перед публикацией.</p>{% endif %}
+      <div data-topic-refresh{% if not division.uses_topics or request.user.role == 'STUDENT' %} hidden style="display:none"{% endif %}><button class="button secondary" type="submit" name="intent" value="refresh_topics" formnovalidate>Обновить темы</button><span class="helptext">Если темы не обновляются автоматически, нажмите кнопку. Если вы уже выбрали новый файл, после обновления выберите его повторно.</span></div>
       <div class="field">{{ form.keywords.label_tag }}{{ form.keywords }}{{ form.keywords.errors }}<span class="helptext" id="{{ form.keywords.auto_id }}_helptext">{{ form.keywords.help_text }}</span></div>
     </section>
     <section class="editor-section form-section" aria-labelledby="research-work-author">

@@ -16,11 +16,22 @@
 {% if request.user.role == 'CURATOR' %}
 <div class="dashboard-overview">
   <a class="metric-card card" href="{% url 'accounts:users' %}?view=pending"><strong>{{ overview.applications }}</strong><span>Заявки модераторов</span></a>
-  <a class="metric-card card" href="{% url 'accounts:users' %}?view=unassigned"><strong>{{ overview.unassigned }}</strong><span>Не назначен модератор</span></a>
+  <a class="metric-card card" href="{% url 'accounts:users' %}?view=unassigned"><strong>{{ overview.unassigned }}</strong><span>Ожидают назначения модератора</span></a>
   <a class="metric-card card" href="{% url 'research:index' %}?view=published"><strong>{{ overview.published }}</strong><span>Опубликовано из {{ overview.total }} работ</span></a>
 </div>
 {% elif request.user.role == 'STUDENT' %}
-<div class="notice">{% if assigned_moderator %}Ваш модератор в разделе «{{ working_division.name }}»: <strong>{{ assigned_moderator.full_name }}</strong>.{% else %}<strong>Модератор ещё не назначен.</strong><p>Сохраняйте черновики, а для отправки обратитесь к куратору.</p>{% include 'includes/curator_contact.html' %}{% endif %}</div>
+<div class="notice">{% if assigned_moderator %}Ваш модератор в разделе «{{ working_division.name }}»: <strong>{{ assigned_moderator.full_name }}</strong>.{% else %}
+  <strong>Модератор ещё не назначен.</strong>
+  {% if student_membership.moderator_request_title %}
+    <p>Заявка отправлена куратору.</p>
+  {% else %}
+    <p>Укажите название и аннотацию работы, чтобы куратор мог назначить модератора.</p>
+  {% endif %}
+  {% if student_membership and not student_membership.assigned_moderator_id %}
+    <a class="button secondary" href="{% url 'accounts:moderator_request' working_division.pk %}">{% if student_membership.moderator_request_title %}Редактировать заявку{% else %}Подать заявку на модератора{% endif %}</a>
+  {% endif %}
+  {% include 'includes/curator_contact.html' %}
+{% endif %}</div>
 {% endif %}
 <section class="research-workspace" aria-label="Список работ">
 <nav class="work-tabs" aria-label="Фильтр работ">{% for tab in work_tabs %}<a href="?{{ tab.query }}"{% if selected_view == tab.key %} aria-current="page" class="active"{% endif %}>{{ tab.label }}</a>{% endfor %}{% if request.user.role == 'CURATOR' %}<a href="{% url 'research:withdrawal_requests' %}">Запросы на снятие с публикации</a>{% endif %}</nav>

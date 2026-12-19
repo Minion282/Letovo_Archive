@@ -92,16 +92,17 @@ class ResearchEditorTests(TestCase):
         self.assertNotContains(response, self.other_topic.name)
         self.assertNotContains(response, self.archived_topic.name)
 
-    def test_forged_topic_cannot_change_saved_metadata_or_file(self):
+    def test_student_can_save_metadata_while_a_supplied_topic_is_ignored(self):
         work = self.create_work()
         original = WorkDraft.objects.get(work=work)
-        response = self.client.post(reverse('research:edit', args=[work.pk]), self.payload(title='Подмена', topic=self.other_topic.pk, expected_revision=work.draft_revision))
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('topic', response.context['form'].errors)
+        payload = self.payload(title='Подмена', topic=self.other_topic.pk, expected_revision=work.draft_revision)
+        payload.pop('main_file')
+        response = self.client.post(reverse('research:edit', args=[work.pk]), payload)
+        self.assertEqual(response.status_code, 302)
         saved = WorkDraft.objects.get(work=work)
-        self.assertEqual(saved.title, original.title)
+        self.assertEqual(saved.title, 'Подмена')
         self.assertEqual(saved.main_file.name, original.main_file.name)
-        self.assertEqual(saved.topic_id, self.topic.pk)
+        self.assertIsNone(saved.topic_id)
 
     def test_no_js_refresh_keeps_metadata_and_existing_file_without_saving_upload(self):
         work = self.create_work()
@@ -115,7 +116,7 @@ class ResearchEditorTests(TestCase):
         self.assertEqual(form['public_author'].value(), 'Псевдоним')
         self.assertEqual(str(form['research_year'].value()), '2023')
         self.assertEqual(str(form['section'].value()), str(self.other_section.pk))
-        self.assertEqual(form['topic'].value(), '')
+        self.assertIsNone(form['topic'].value())
         self.assertEqual(list(form.fields['topic'].queryset), [self.other_topic])
         self.assertContains(response, 'Выбранный новый файл нужно выбрать повторно')
         self.assertContains(response, original.original_name)

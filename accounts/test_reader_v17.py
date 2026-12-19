@@ -141,17 +141,11 @@ class ReaderAccountTests(TestCase):
         self.assertIsNone(membership_for(self.reader, self.division))
         self.assertIn(self.client.get(reverse('research:detail', args=[self.draft_work.pk])).status_code, (403, 404))
 
-    def test_connect_validates_current_code_and_publication_plan_in_target_division(self):
-        foreign = Division(name='Другой раздел', description='Описание другого раздела')
-        foreign.set_registration_code('OtherReader-348!')
-        foreign.save()
-        category = Section.objects.create(division=foreign, name='Другая категория', description='Другая категория')
-        topic = Topic.objects.create(section=category, name='Другая тема', description='Другая тема')
+    def test_connect_validates_current_code(self):
         self.client.force_login(self.reader)
         url = reverse('accounts:connect', args=['student'])
-        for data in (self.enrollment_data(planned_section=category.pk), self.enrollment_data(planned_topic=topic.pk), self.enrollment_data(planned_topic='')):
-            self.assertEqual(self.client.post(url, data).status_code, 200)
-            self.assertFalse(Membership.objects.filter(user=self.reader).exists())
+        self.assertEqual(self.client.post(url, self.enrollment_data(archive_code='wrong-code')).status_code, 200)
+        self.assertFalse(Membership.objects.filter(user=self.reader).exists())
         self.config.registration_open = False
         self.config.save(update_fields=['registration_open'])
         self.assertEqual(self.client.post(url, self.enrollment_data()).status_code, 404)
@@ -176,7 +170,7 @@ class ReaderAccountTests(TestCase):
         self.assertFalse(self.reader.is_superuser)
         self.assertTrue(self.reader.is_active)
         membership = Membership.objects.get(user=self.reader)
-        self.assertEqual((membership.division_id, membership.planned_section_id, membership.planned_topic_id), (self.division.pk, self.category.pk, self.topic.pk))
+        self.assertEqual((membership.division_id, membership.planned_section_id, membership.planned_topic_id), (self.division.pk, None, None))
         self.assertIsNone(membership.assigned_moderator_id)
         self.assertTrue(WorkLike.objects.filter(pk=like.pk, user_id=user_id).exists())
         self.assertEqual(self.client.post(url, self.enrollment_data()).status_code, 403)

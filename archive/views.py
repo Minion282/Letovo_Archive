@@ -6,10 +6,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Case, F, Q, When
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from .forms import ArchiveSettingsForm, DivisionForm, SectionForm, TopicForm, BulkTopicsForm, DeleteConfirmationForm, RememberCodeForm
 from .models import ArchiveSettings, Bootstrap, Division, Section, Topic
@@ -33,7 +34,7 @@ def configured_archive():
 
 def public_works(user=None):
     from research.models import Work
-    works = Work.objects.filter(status='PUBLISHED', published_version__isnull=False, division__is_deleted=False, published_version__section__is_deleted=False, published_version__section__division__is_deleted=False).filter(Q(published_version__topic__isnull=True) | Q(published_version__topic__is_deleted=False)).select_related('division', 'published_version__section', 'published_version__topic')
+    works = Work.objects.filter(status='PUBLISHED', published_version__isnull=False, division__is_deleted=False, published_version__section__is_deleted=False, published_version__section__is_hidden=False, published_version__section__division__is_deleted=False).filter(Q(published_version__topic__isnull=True) | Q(published_version__topic__is_deleted=False)).select_related('division', 'published_version__section', 'published_version__topic')
     return order_by_likes(with_likes(works, user))
 
 
@@ -120,7 +121,7 @@ def catalog(request):
     if selected['division'] and selected['section']:
         compatible = selected['division'].isdecimal() and len(selected['division']) <= 10 and selected['section'].isdecimal() and len(selected['section']) <= 10
         if compatible:
-            compatible = Section.objects.filter(pk=int(selected['section']), division_id=int(selected['division']), is_deleted=False, division__is_deleted=False).exists()
+            compatible = Section.objects.filter(pk=int(selected['section']), division_id=int(selected['division']), is_deleted=False, is_hidden=False, division__is_deleted=False).exists()
         if not compatible:
             selected['section'] = ''
             selected['topic'] = ''
@@ -147,7 +148,7 @@ def catalog(request):
             works = works.none()
     if selected['year']:
         value = selected['year']
-        if len(value) == 4 and value.isdecimal() and 1900 <= int(value) <= 2200:
+        if len(value) == 4 and value.isdecimal() and 1900 <= int(value) <= timezone.localdate().year:
             works = works.filter(published_version__research_year=int(value))
         else:
             works = works.none()
@@ -173,7 +174,7 @@ def catalog(request):
 def division_detail(request, pk):
     configured_archive()
     division = get_object_or_404(Division, pk=pk, is_deleted=False)
-    categories = division.categories.filter(is_deleted=False).prefetch_related('topics')
+    categories = division.categories.filter(is_deleted=False, is_hidden=False).prefetch_related('topics')
     like_sort = selected_like_sort(request)
     works = order_by_likes(public_works(request.user).filter(division=division), like_sort)
     return render(request, 'archive/division_detail.html', {'division': division, 'current_division': division, 'categories': categories, 'recent_works': works[:6], 'publication_count': works.count(), 'like_sort': like_sort})
@@ -401,6 +402,24 @@ def _taxonomy_edit(request, model, form_class, pk):
 @require_http_methods(['GET', 'POST'])
 def section_edit(request, pk=None):
     return _taxonomy_edit(request, Section, SectionForm, pk)
+
+
+@curator_required
+@require_GET
+def section_work_titles(request, pk):
+    configured_archive()
+    section = get_object_or_404(Section, pk=pk, is_deleted=False, division__is_deleted=False)
+    from research.models import Work
+    draft = Q(status__in=(Work.Status.DRAFT, Work.Status.CHANGES_REQUESTED), draft__isnull=False)
+    titles = Work.objects.filter(division=section.division).filter(
+        (draft & Q(draft__section=section)) | (~draft & Q(current_version__section=section)),
+    ).annotate(export_title=Case(When(draft, then=F('draft__title')), default=F('current_version__title'))).order_by(
+        'export_title', 'pk',
+    ).values_list('export_title', flat=True)
+    lines = [' '.join(title.split()) for title in titles if title and title.strip()]
+    response = HttpResponse('\ufeff' + '\n'.join(lines) + ('\n' if lines else ''), content_type='text/plain; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="work-titles-{section.pk}.txt"'
+    return response
 
 
 @curator_required

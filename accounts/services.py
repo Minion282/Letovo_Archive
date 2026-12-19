@@ -23,10 +23,23 @@ def _locked_membership(user, division_id=None):
 
 
 @transaction.atomic
-def assign_moderator(actor, student_id, moderator_id, division_id=None):
+def assign_moderator(actor, student_id, moderator_id, division_id=None, *, work_id=None):
+    from archive.models import Division
+    from research.access import works_for_assignment
+
     require_curator(actor)
-    student = User.objects.select_for_update().get(pk=student_id, role=User.Role.STUDENT)
+    student = User.objects.select_for_update().get(pk=student_id, role=User.Role.STUDENT, is_active=True)
+    if division_id is not None and not Division.objects.select_for_update().filter(
+        pk=division_id, is_active=True, is_deleted=False,
+    ).exists():
+        raise ValidationError('Выберите доступный раздел, в котором состоит ученик.')
     membership = _locked_membership(student, division_id)
+    if not membership.moderator_request_title and not membership.assigned_moderator_id:
+        raise ValidationError('Ученик ещё не подал заявку на назначение модератора.')
+    if work_id is not None and not works_for_assignment(student, membership.division).filter(pk=work_id).exists():
+        raise ValidationError('Выберите работу ученика из открытой категории этого раздела.')
+    if work_id is None and not membership.moderator_request_title:
+        raise ValidationError('Выберите работу ученика из открытой категории этого раздела.')
     moderator = User.objects.select_for_update().get(pk=moderator_id)
     moderator_membership = Membership.objects.select_for_update().filter(user=moderator, division_id=membership.division_id, moderator_status=User.ModeratorStatus.APPROVED).first()
     if not moderator.is_active or moderator.role != User.Role.MODERATOR or not moderator_membership:
@@ -38,6 +51,60 @@ def assign_moderator(actor, student_id, moderator_id, division_id=None):
     membership.save(update_fields=['assigned_moderator'])
     AssignmentEvent.objects.create(student=student, division=membership.division, previous_moderator_id=previous_id, moderator=moderator, actor=actor)
     return membership
+
+
+@transaction.atomic
+def request_moderator(actor, division_id, *, title, abstract):
+    if actor.role != User.Role.STUDENT or not actor.is_active:
+        raise PermissionDenied
+    student = User.objects.select_for_update().filter(pk=actor.pk, role=User.Role.STUDENT, is_active=True).first()
+    if student is None:
+        raise PermissionDenied
+    membership = _locked_membership(student, division_id)
+    if membership.assigned_moderator_id:
+        raise ValidationError('В этом разделе вам уже назначен модератор.')
+    title, abstract = title.strip(), abstract.strip()
+    if not title or not abstract or len(title) > 255 or len(abstract) > 10000:
+        raise ValidationError('Заполните название работы и аннотацию.')
+    membership.moderator_request_title = title
+    membership.moderator_request_abstract = abstract
+    membership.save(update_fields=['moderator_request_title', 'moderator_request_abstract'])
+    return membership
+
+
+@transaction.atomic
+def reset_moderators(actor, division_id):
+    from archive.models import Division
+    from research.models import Work
+    from research.services import notify, return_submission_to_draft
+
+    require_curator(actor)
+    # Work edits and moderation lock the student before the work and division.
+    student_ids = list(User.objects.filter(
+        role=User.Role.STUDENT, memberships__division_id=division_id,
+    ).order_by('pk').select_for_update(of=('self',)).values_list('pk', flat=True))
+    division = Division.objects.select_for_update().filter(pk=division_id, is_active=True, is_deleted=False).first()
+    if division is None:
+        raise ValidationError('Выбранный раздел уже недоступен.')
+    memberships = Membership.objects.filter(division=division, user_id__in=student_ids)
+    removed = list(memberships.exclude(assigned_moderator__isnull=True).values_list('user_id', 'assigned_moderator_id'))
+    AssignmentEvent.objects.bulk_create([
+        AssignmentEvent(division=division, student_id=student_id, previous_moderator_id=moderator_id, actor=actor)
+        for student_id, moderator_id in removed
+    ])
+    memberships.exclude(
+        assigned_moderator__isnull=True, moderator_request_title='', moderator_request_abstract='',
+    ).update(assigned_moderator=None, moderator_request_title='', moderator_request_abstract='')
+
+    pending = Work.objects.filter(
+        division=division, owner_id__in=student_ids, status=Work.Status.PENDING_REVIEW,
+    ).select_for_update(of=('self',)).select_related('current_version', 'owner')
+    returned = 0
+    for work in pending:
+        event = return_submission_to_draft(work, actor, action='MODERATOR_RESET_DRAFT')
+        notify(work, event, 'Куратор сбросил назначения в разделе. Работа возвращена в черновики. Подайте новую заявку на модератора и отправьте работу повторно.')
+        returned += 1
+    return len(removed), returned
 
 
 @transaction.atomic
@@ -137,7 +204,7 @@ def find_registration_division(code, *, lock=False):
 
 
 @transaction.atomic
-def join_division(actor, code, *, planned_section=None, planned_topic=None):
+def join_division(actor, code):
     try:
         user = User.objects.select_for_update().get(pk=actor.pk, is_active=True)
     except User.DoesNotExist:
@@ -147,12 +214,11 @@ def join_division(actor, code, *, planned_section=None, planned_topic=None):
     division = find_registration_division(code, lock=True)
     if Membership.objects.filter(user=user, division=division).exists():
         raise ValidationError('Вы уже состоите в этом разделе.')
-    section, topic = validate_publication_plan(division, planned_section, planned_topic, required=user.role == User.Role.STUDENT, lock=True)
-    return Membership.objects.create(user=user, division=division, planned_section=section, planned_topic=topic)
+    return Membership.objects.create(user=user, division=division)
 
 
 @transaction.atomic
-def connect_archive(actor, role, code, *, school_class='', planned_section=None, planned_topic=None):
+def connect_archive(actor, role, code, *, school_class=''):
     """Enroll a reader once without replacing their account or their likes."""
     if role not in (User.Role.STUDENT, User.Role.MODERATOR):
         raise PermissionDenied
@@ -163,44 +229,11 @@ def connect_archive(actor, role, code, *, school_class='', planned_section=None,
     division = find_registration_division(code, lock=True)
     if Membership.objects.filter(user=user).exists():
         raise ValidationError('Подключение уже выполнено. Обновите страницу.')
-    section, topic = validate_publication_plan(division, planned_section, planned_topic, required=role == User.Role.STUDENT, lock=True)
     if role == User.Role.STUDENT and (not isinstance(school_class, str) or not school_class.strip() or len(school_class.strip()) > 40):
         raise ValidationError({'school_class': 'Укажите класс или год обучения.'})
-    membership = Membership.objects.create(user=user, division=division, planned_section=section, planned_topic=topic)
+    membership = Membership.objects.create(user=user, division=division)
     user.role = role
     user.school_class = school_class.strip() if role == User.Role.STUDENT else ''
     user.moderator_status = User.ModeratorStatus.PENDING
     user.save(update_fields=['role', 'school_class', 'moderator_status'])
     return user, membership
-
-
-def validate_publication_plan(division, section=None, topic=None, *, required=True, lock=False):
-    """Revalidate a registration plan inside the enrollment transaction."""
-    from archive.models import Section, Topic
-    sections = Section.objects.filter(division=division, is_active=True, is_deleted=False)
-    if lock:
-        sections = sections.select_for_update(of=('self',))
-    selected = None
-    if section not in (None, ''):
-        try:
-            selected = sections.get(pk=getattr(section, 'pk', section))
-        except (Section.DoesNotExist, ValueError, TypeError, OverflowError):
-            raise ValidationError({'planned_section': 'Выберите открытую категорию этого раздела.'})
-    else:
-        options = list(sections[:2])
-        if len(options) == 1:
-            selected = options[0]
-        elif required and options:
-            raise ValidationError({'planned_section': 'Выберите категорию, в которой планируете публиковать работу.'})
-    if not getattr(division, 'uses_topics', True):
-        return selected, None
-    selected_topic = None
-    if topic not in (None, ''):
-        try:
-            topics = Topic.objects.select_for_update(of=('self',)) if lock else Topic.objects
-            selected_topic = topics.get(pk=getattr(topic, 'pk', topic), section=selected, is_active=True, is_deleted=False, section__is_active=True, section__is_deleted=False, section__division=division)
-        except (Topic.DoesNotExist, ValueError, TypeError, OverflowError):
-            raise ValidationError({'planned_topic': 'Выберите открытую тему выбранной категории.'})
-    elif required and selected and Topic.objects.filter(section=selected, is_active=True, is_deleted=False).exists():
-        raise ValidationError({'planned_topic': 'Выберите планируемую тему.'})
-    return selected, selected_topic

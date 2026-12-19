@@ -153,8 +153,11 @@ class ProfileHTTPTests(TestCase):
         self.assertEqual(list(response.context['page_obj']), [self.other])
         response = self.client.get(reverse('accounts:users'), {'role': 'MODERATOR', 'status': 'pending'})
         self.assertEqual(list(response.context['page_obj']), [self.pending])
+        Membership.objects.filter(user=self.other).update(
+            moderator_request_title='Работа ученика', moderator_request_abstract='Описание заявки',
+        )
         response = self.client.get(reverse('accounts:users'), {'view': 'unassigned'})
-        self.assertEqual(set(response.context['page_obj']), {self.other, self.inactive})
+        self.assertEqual(list(response.context['page_obj']), [self.other])
 
     def test_user_access_confirmation_is_read_only_and_separate_from_post(self):
         self.client.force_login(self.curator)

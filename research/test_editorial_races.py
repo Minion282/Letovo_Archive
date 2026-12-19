@@ -28,6 +28,8 @@ class EditorialRaceTests(TransactionTestCase):
         original = work.current_version
         original_body = copy.deepcopy(original.body)
         original_file = original.main_file.name
+        self.division.uses_topics = True
+        self.division.save(update_fields=['uses_topics'])
         topic = Topic.objects.create(section=self.section, name='Источники', description='Работа с источниками.')
         barrier = Barrier(2)
         url = reverse('research:decision', args=[work.pk])

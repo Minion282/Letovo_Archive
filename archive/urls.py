@@ -23,6 +23,7 @@ urlpatterns = [
     path('manage/classification/', views.classification, name='classification'),
     path('manage/classification/section/new/', views.section_edit, name='section_create'),
     path('manage/classification/section/<int:pk>/', views.section_edit, name='section_edit'),
+    path('manage/classification/section/<int:pk>/titles/', views.section_work_titles, name='section_work_titles'),
     path('manage/classification/section/<int:pk>/delete/', views.taxonomy_delete, {'kind': 'category'}, name='section_delete'),
     path('manage/classification/section/<int:pk>/reorder/', views.section_reorder, name='section_reorder'),
     path('manage/classification/section/<int:pk>/topics/', views.bulk_topics, name='bulk_topics'),

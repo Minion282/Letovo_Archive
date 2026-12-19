@@ -40,6 +40,8 @@ class ReviewFields185Tests(TestCase):
         changed=copy.deepcopy(new);changed[0]['text']='Подмена'
         with self.assertRaises(ValidationError):correction_metadata_comments(old,changed)
     def test_all_changed_fields_are_reported_only_privately_and_source_stays_immutable(self):
+        self.division.uses_topics = True
+        self.division.save(update_fields=['uses_topics'])
         work=self.pending(with_file=True);source=work.current_version
         from archive.models import Section,Topic
         section=Section.objects.create(division=self.division,name='Новая категория',description='Описание')

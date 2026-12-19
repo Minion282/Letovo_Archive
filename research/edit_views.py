@@ -144,7 +144,10 @@ def topics(request):
         section_id = int(request.GET.get('section', ''))
     except (ValueError, TypeError, OverflowError):
         section_id = None
-    section = Section.objects.filter(pk=section_id, is_active=True, is_deleted=False, division=division).first() if section_id else None
+    sections = Section.objects.filter(pk=section_id, is_deleted=False, division=division)
+    if request.user.role == 'STUDENT':
+        sections = sections.filter(is_active=True)
+    section = sections.first() if section_id and 0 < section_id <= 9223372036854775807 else None
     items = list(Topic.objects.filter(section=section, is_active=True, is_deleted=False).values('id', 'name')) if section and getattr(division,'uses_topics',True) else []
     response = JsonResponse({'section': section.pk if section else None, 'topics': items})
     response['Cache-Control'] = 'private, no-store, max-age=0'

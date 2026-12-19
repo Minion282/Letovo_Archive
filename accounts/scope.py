@@ -3,6 +3,13 @@ from archive.models import Division
 from .models import Membership, User
 
 
+def pending_moderator_requests():
+    return Membership.objects.filter(
+        user__role=User.Role.STUDENT, user__is_active=True,
+        division__is_active=True, division__is_deleted=False, assigned_moderator__isnull=True,
+    ).exclude(moderator_request_title='')
+
+
 def accessible_divisions(user):
     queryset = Division.objects.filter(is_active=True, is_deleted=False)
     if not user.is_authenticated or not user.is_active:

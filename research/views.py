@@ -81,7 +81,7 @@ def submit(request, pk):
         except ValidationError as exc:
             form_error(form,exc)
         else:
-            messages.success(request,'Работа опубликована.' if request.user.role == 'CURATOR' else 'Работа отправлена назначенному модератору и ожидает проверки.')
+            messages.success(request,'Работа опубликована.' if request.user.role == 'CURATOR' else 'Работа отправлена и ожидает проверки.')
             return redirect('research:detail',pk=pk)
     return render(request,'research/submit.html',{'form':form,'work':work,'metadata':draft,'unresolved_annotations_count':remaining,'can_submit_revisions':remaining == 0})
 
@@ -96,21 +96,29 @@ def decision(request, pk):
     if not work.current_version_id:
         raise Http404
     form = DecisionForm(request.POST or None,initial={'version_pk':work.current_version_id}, work=work, source=work.current_version.body)
+    topic_stage = request.POST.get('assign_topic') == '1' and work.division.uses_topics
     if request.method == 'POST' and form.is_valid():
         try:
             decide_work(request.user,pk,form.cleaned_data['version_pk'],form.cleaned_data['action'],form.cleaned_data['comment'],form.cleaned_data['confirm'], annotated_body=form.cleaned_data.get('annotated_body'), annotations=form.cleaned_data.get('annotations'), review_data={name:form.cleaned_data.get('review_'+name) for name in ('title','abstract','kind','research_year','section','topic','keywords','cover_image')}, metadata_comments=form.cleaned_data.get('metadata_comments'))
         except ValidationError as exc:
             if not private_works(request.user).filter(pk=pk).exists():
                 raise Http404
-            form_error(form,exc)
+            if getattr(exc, 'code', None) == 'publication_topic_required':
+                topic_stage = True
+            else:
+                form_error(form,exc)
         else:
             messages.success(request,'Решение сохранено. Автор получил уведомление.')
             return redirect('research:detail',pk=pk)
     from .document import document_widget_context
     context = {'form':form,'work':work,'metadata':work.current_version,'is_material':work.current_version.kind=='MATERIAL','topics_url':__import__('django.urls',fromlist=['reverse']).reverse('research:topics')+'?work='+str(work.pk)}
+    if topic_stage:
+        topic_field = form.fields['review_topic']
+        topic_field.queryset = topic_field.queryset.filter(is_active=True, is_deleted=False)
+        context.update(topic_stage=True, has_topics=topic_field.queryset.exists())
     from .assets import asset_context
     context.update(asset_context(work,work.current_version,request.user,editing=False))
-    context['review_metadata_fields']=[{'field':form['review_'+name],'comment':form[form.comment_field_name(name)] if form.comment_field_name(name) in form.fields else None} for name in ('title','abstract','kind','research_year','section','topic','keywords')]
+    context['review_metadata_fields']=[{'field':form['review_'+name],'comment':form[form.comment_field_name(name)] if form.comment_field_name(name) in form.fields else None} for name in ('title','abstract','kind','research_year','section','topic','keywords') if name != 'topic' or not topic_stage]
     context['review_file_comments']=[form[form.comment_field_name(name)] for name in form.comment_targets if name.startswith('attachment:')]
     context.update(document_widget_context(form, work, mode='review'))
     return render(request,'research/decision.html', context)
